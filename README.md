@@ -1,4 +1,5 @@
 # LoomVault AI
+by Mateusz Młyńczak
 
 **LoomVault AI** is an autonomous knowledge base agent designed to organize, link, query, and synthesize notes across personal knowledge management systems (such as Obsidian-compatible Markdown vaults). It transforms unstructured incoming materials—ranging from raw notes and lecture summaries to documents and diagram snapshots—into an interconnected, searchable knowledge graph.
 

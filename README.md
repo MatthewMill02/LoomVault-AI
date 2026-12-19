@@ -48,7 +48,7 @@
 - [x] Sensitive tool (`delete_vault_note`) gated by real application-side confirmation (CLI prompt / PySide6 dialog).
 - [x] Local Model Context Protocol (MCP) server (`src/agent_project/mcp_server.py`) reusing the shared tool layer.
 - [x] Interactive PySide6 Workbench v2 UI with provider selection (Mock, OpenRouter, local `.gguf`, Ollama / LM Studio) and trace history browser.
-- [ ] Evidence-grounded RAG (`FastEmbed` + `.cache/`) and `LangGraph` execution graph.
+- [x] Evidence-grounded RAG (`src/agent_project/rag.py`, `FastEmbed` cached in `.cache/fastembed`), `LangGraph` state graph (`src/agent_project/rag_graph.py`), citation verification, and 10-question evaluation (`src/agent_project/eval_rag.py`).
 - [ ] Multimodal parsing (VLM), Pydantic action planning, cost limit, and fixed evaluation suite.
 
 ---
@@ -97,6 +97,11 @@ uv run --no-sync python -m agent_project.main --scenario failure
 uv run --no-sync python -m agent_project.main --scenario tools-adapt
 uv run --no-sync python -m agent_project.main --scenario sensitive-blocked
 
+# Stage 3: FastEmbed + LangGraph RAG (verified citations, abstention, and 10-question eval)
+uv run --no-sync python -m agent_project.main --scenario rag-cited
+uv run --no-sync python -m agent_project.main --scenario rag-abstain
+uv run --no-sync python -m agent_project.main --eval-stage3
+
 # Live run with OpenRouter (model selectable via --model)
 uv run --no-sync python -m agent_project.main --live --model openrouter/free --goal "List vault notes"
 ```
@@ -108,7 +113,9 @@ Expose the shared vault tools over Model Context Protocol (`stdio`):
 uv run --no-sync python -m agent_project.mcp_server
 ```
 
-See the tool permission and trust-boundary diagram in [docs/etap2_tool_control_diagram.md](docs/etap2_tool_control_diagram.md).
+Architecture diagrams:
+- [docs/etap2_tool_control_diagram.md](docs/etap2_tool_control_diagram.md)
+- [docs/etap3_rag_graph_diagram.md](docs/etap3_rag_graph_diagram.md)
 
 ### Running Tests & Linting
 

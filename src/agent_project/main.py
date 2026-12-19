@@ -336,12 +336,122 @@ def run_sensitive_blocked_scenario(trace_path: Path | None = None) -> None:
     print(f"Plik śladu JSONL: {result.trace_path}")
 
 
+def run_rag_cited_scenario(trace_path: Path | None = None) -> None:
+    """Etap 3: odpowiedź z ugruntowaniem w dowodach i zweryfikowanymi cytowaniami."""
+    from agent_project.rag import DEFAULT_INDEX_DIR, FastEmbedder, VaultIndex
+    from agent_project.rag_graph import run_rag_workflow
+
+    print("\n" + "=" * 60)
+    print("SCENARIUSZ ETAP 3: RAG — ODPOWIEDŹ ZE ZWERYFIKOWANYMI CYTATAMI")
+    print("=" * 60)
+
+    embedder = FastEmbedder()
+    index = VaultIndex.build_from_vault(vault_dir=Path("data/vault"), embedder=embedder)
+    index.save(DEFAULT_INDEX_DIR)
+
+    question = "W jakim pliku znajduje się serwer MCP i jaki transport wykorzystuje?"
+    state = run_rag_workflow(
+        question=question,
+        index=index,
+        client=None,
+        vault_dir=Path("data/vault"),
+        trace_path=trace_path,
+        min_score=0.55,
+    )
+    print(f"\nDecyzja grafu: {state.get('decision')}")
+    print(f"Zweryfikowane cytowania: {state.get('citations')}")
+    print(f"Błędne cytowania: {state.get('invalid_citations')}")
+    print(f"\n[ODPOWIEDŹ]:\n{state.get('answer')}")
+    print(f"\nKroki grafu: {' -> '.join(state.get('steps_log', []))}")
+    if trace_path:
+        print(f"Plik śladu JSONL: {trace_path}")
+
+
+def run_rag_abstain_scenario(trace_path: Path | None = None) -> None:
+    """Etap 3: ponowne wyszukiwanie i bezpieczna odmowa (Abstain) dla pytania spoza bazy."""
+    from agent_project.rag import DEFAULT_INDEX_DIR, FastEmbedder, VaultIndex
+    from agent_project.rag_graph import run_rag_workflow
+
+    print("\n" + "=" * 60)
+    print("SCENARIUSZ ETAP 3: RAG — PONOWNE WYSZUKIWANIE I ABSTAIN")
+    print("=" * 60)
+
+    embedder = FastEmbedder()
+    index = VaultIndex.build_from_vault(vault_dir=Path("data/vault"), embedder=embedder)
+    index.save(DEFAULT_INDEX_DIR)
+
+    question = "Jaka jest dokładna cena licencji enterprise bazy danych Oracle 23ai w 2026 roku?"
+    state = run_rag_workflow(
+        question=question,
+        index=index,
+        client=None,
+        vault_dir=Path("data/vault"),
+        trace_path=trace_path,
+        max_search_attempts=2,
+        min_score=0.72,
+    )
+    print(f"\nDecyzja grafu: {state.get('decision')}")
+    print(f"Próby wyszukiwania: {state.get('search_attempts')}")
+    print(f"\n[ODPOWIEDŹ]:\n{state.get('answer')}")
+    print(f"\nKroki grafu: {' -> '.join(state.get('steps_log', []))}")
+    if trace_path:
+        print(f"Plik śladu JSONL: {trace_path}")
+
+
+def run_stage3_eval(report_path: Path | None = None) -> None:
+    """Etap 3: reprodukowalna ewaluacja 10 pytań (7 odpowiadalnych + 3 nieodpowiadalne)."""
+    from agent_project.eval_rag import evaluate_stage3
+
+    print("\n" + "=" * 60)
+    print("EWALUACJA ETAP 3: RETRIEVAL vs ANSWER/DECISION (10 pytań)")
+    print("=" * 60)
+
+    target_report = report_path or Path("evidence/etap3_eval_report.json")
+    report = evaluate_stage3(
+        vault_dir=Path("data/vault"),
+        min_score=0.68,
+        save_report_path=target_report,
+    )
+    rm = report["retrieval_metrics"]
+    am = report["answer_metrics"]
+    print(f"Model embeddingów: {report['embed_model']}")
+    print(f"Retrieval Hit@{report['top_k']}: {rm['hit_at_k']:.2%} ({rm['hits']})")
+    print(f"Retrieval MRR: {rm['mrr']:.4f}")
+    print(
+        f"Decision accuracy: {am['decision_accuracy']:.2%} ({am['decisions_correct']})"
+    )
+    print(
+        f"Abstention accuracy: {am['abstention_accuracy']:.2%} ({am['abstentions_correct']})"
+    )
+    print(f"Citation validity rate: {am['citation_validity_rate']:.2%}")
+    print(f"Liczba błędów do analizy: {len(report['failures'])}")
+    for fail in report["failures"]:
+        print(
+            f"  - [{fail['id']}] expected={fail['expected_decision']} actual={fail['actual_decision']} "
+            f"hit={fail['retrieval_hit']} top_score={fail['top_score']} "
+            f"retrieved={fail['retrieved_sources']}"
+        )
+    print(f"Raport zapisany w: {target_report}")
+
+
 def main() -> None:
     parser = argparse.ArgumentParser(description="LoomVault AI — CLI & GUI")
     parser.add_argument(
         "--scenario",
-        choices=["success", "failure", "tools-adapt", "sensitive-blocked"],
+        choices=[
+            "success",
+            "failure",
+            "tools-adapt",
+            "sensitive-blocked",
+            "rag-cited",
+            "rag-abstain",
+        ],
         help="Uruchom jeden ze zdefiniowanych scenariuszy demonstracyjnych",
+    )
+    parser.add_argument(
+        "--eval-stage3",
+        action="store_true",
+        help="Uruchom ewaluację RAG z Etapu 3 (10 pytań, w tym 3 nieodpowiadalne)",
     )
     parser.add_argument(
         "--live",
@@ -380,6 +490,10 @@ def main() -> None:
         run_gui()
         return
 
+    if args.eval_stage3:
+        run_stage3_eval(report_path=trace_path)
+        return
+
     if args.scenario == "success":
         run_success_scenario(trace_path=trace_path)
         return
@@ -391,6 +505,12 @@ def main() -> None:
         return
     elif args.scenario == "sensitive-blocked":
         run_sensitive_blocked_scenario(trace_path=trace_path)
+        return
+    elif args.scenario == "rag-cited":
+        run_rag_cited_scenario(trace_path=trace_path)
+        return
+    elif args.scenario == "rag-abstain":
+        run_rag_abstain_scenario(trace_path=trace_path)
         return
 
     if args.goal:

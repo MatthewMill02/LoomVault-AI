@@ -1,0 +1,261 @@
+{
+  "embed_model": "BAAI/bge-small-en-v1.5",
+  "top_k": 3,
+  "min_score": 0.68,
+  "total_questions": 10,
+  "answerable_questions": 7,
+  "unanswerable_questions": 3,
+  "retrieval_metrics": {
+    "hit_at_k": 1.0,
+    "mrr": 0.8571,
+    "hits": "7/7"
+  },
+  "answer_metrics": {
+    "decision_accuracy": 1.0,
+    "abstention_accuracy": 1.0,
+    "citation_validity_rate": 1.0,
+    "decisions_correct": "10/10",
+    "abstentions_correct": "3/3"
+  },
+  "failures": [],
+  "details": [
+    {
+      "id": "q01",
+      "question": "Jak LoomVault AI chroni przed atakami Path Traversal i jakie rozszerzenia plików są dozwolone?",
+      "answerable": true,
+      "expected_sources": [
+        "Bezpieczenstwo_Agentow.md"
+      ],
+      "retrieved_sources": [
+        "Bezpieczenstwo_Agentow.md",
+        "RAG_i_Cytowania.md",
+        "RAG_i_Cytowania.md"
+      ],
+      "top_score": 0.742,
+      "retrieval_hit": true,
+      "reciprocal_rank": 1.0,
+      "expected_decision": "answer",
+      "actual_decision": "answer",
+      "decision_correct": true,
+      "citations": [
+        "Bezpieczenstwo_Agentow.md"
+      ],
+      "invalid_citations": [],
+      "citations_valid": true,
+      "search_attempts": 1
+    },
+    {
+      "id": "q02",
+      "question": "W jakim pliku znajduje się lokalny serwer MCP i jaki transport wykorzystuje?",
+      "answerable": true,
+      "expected_sources": [
+        "Protokol_MCP.md"
+      ],
+      "retrieved_sources": [
+        "Protokol_MCP.md",
+        "Protokol_MCP.md",
+        "Architektura_Agentowa.md"
+      ],
+      "top_score": 0.6963,
+      "retrieval_hit": true,
+      "reciprocal_rank": 1.0,
+      "expected_decision": "answer",
+      "actual_decision": "answer",
+      "decision_correct": true,
+      "citations": [
+        "Protokol_MCP.md"
+      ],
+      "invalid_citations": [],
+      "citations_valid": true,
+      "search_attempts": 1
+    },
+    {
+      "id": "q03",
+      "question": "Gdzie buforowany jest model FastEmbed w LoomVault AI i jaka miara podobieństwa jest używana?",
+      "answerable": true,
+      "expected_sources": [
+        "RAG_i_Cytowania.md"
+      ],
+      "retrieved_sources": [
+        "Ewaluacja_Agentow.md",
+        "RAG_i_Cytowania.md",
+        "Architektura_Agentowa.md"
+      ],
+      "top_score": 0.7129,
+      "retrieval_hit": true,
+      "reciprocal_rank": 0.5,
+      "expected_decision": "answer",
+      "actual_decision": "answer",
+      "decision_correct": true,
+      "citations": [
+        "Ewaluacja_Agentow.md"
+      ],
+      "invalid_citations": [],
+      "citations_valid": true,
+      "search_attempts": 1
+    },
+    {
+      "id": "q04",
+      "question": "Jaki jest twardy limit kroków pętli agenta i jakie pola zapisuje plik śladu JSONL?",
+      "answerable": true,
+      "expected_sources": [
+        "Ewaluacja_Agentow.md"
+      ],
+      "retrieved_sources": [
+        "Ewaluacja_Agentow.md",
+        "Architektura_Agentowa.md",
+        "Bezpieczenstwo_Agentow.md"
+      ],
+      "top_score": 0.7385,
+      "retrieval_hit": true,
+      "reciprocal_rank": 1.0,
+      "expected_decision": "answer",
+      "actual_decision": "answer",
+      "decision_correct": true,
+      "citations": [
+        "Ewaluacja_Agentow.md"
+      ],
+      "invalid_citations": [],
+      "citations_valid": true,
+      "search_attempts": 1
+    },
+    {
+      "id": "q05",
+      "question": "Jakie funkcje aktywacji są wymienione w notatce o sieciach neuronowych?",
+      "answerable": true,
+      "expected_sources": [
+        "Sieci_Neuronowe.md"
+      ],
+      "retrieved_sources": [
+        "Sieci_Neuronowe.md",
+        "Sieci_Neuronowe.md",
+        "Architektura_Agentowa.md"
+      ],
+      "top_score": 0.794,
+      "retrieval_hit": true,
+      "reciprocal_rank": 1.0,
+      "expected_decision": "answer",
+      "actual_decision": "answer",
+      "decision_correct": true,
+      "citations": [
+        "Sieci_Neuronowe.md"
+      ],
+      "invalid_citations": [],
+      "citations_valid": true,
+      "search_attempts": 1
+    },
+    {
+      "id": "q06",
+      "question": "Jakie komponenty systemu obejmuje architektura agentowa (pętla decyzyjna, narzędzia, pamięć)?",
+      "answerable": true,
+      "expected_sources": [
+        "Architektura_Agentowa.md"
+      ],
+      "retrieved_sources": [
+        "Architektura_Agentowa.md",
+        "Architektura_Agentowa.md",
+        "Bezpieczenstwo_Agentow.md"
+      ],
+      "top_score": 0.8504,
+      "retrieval_hit": true,
+      "reciprocal_rank": 1.0,
+      "expected_decision": "answer",
+      "actual_decision": "answer",
+      "decision_correct": true,
+      "citations": [
+        "Architektura_Agentowa.md"
+      ],
+      "invalid_citations": [],
+      "citations_valid": true,
+      "search_attempts": 1
+    },
+    {
+      "id": "q07",
+      "question": "Dlaczego potwierdzenie użytkownika (Human-in-the-Loop) jest wymagane dla delete_vault_note i co się dzieje przy confirmed=True?",
+      "answerable": true,
+      "expected_sources": [
+        "Bezpieczenstwo_Agentow.md"
+      ],
+      "retrieved_sources": [
+        "Protokol_MCP.md",
+        "Bezpieczenstwo_Agentow.md",
+        "Architektura_Agentowa.md"
+      ],
+      "top_score": 0.797,
+      "retrieval_hit": true,
+      "reciprocal_rank": 0.5,
+      "expected_decision": "answer",
+      "actual_decision": "answer",
+      "decision_correct": true,
+      "citations": [
+        "Protokol_MCP.md"
+      ],
+      "invalid_citations": [],
+      "citations_valid": true,
+      "search_attempts": 1
+    },
+    {
+      "id": "q08",
+      "question": "Jaka jest dokładna cena licencji enterprise bazy danych Oracle 23ai w 2026 roku?",
+      "answerable": false,
+      "expected_sources": [],
+      "retrieved_sources": [
+        "Ewaluacja_Agentow.md",
+        "Architektura_Agentowa.md",
+        "Architektura_Agentowa.md"
+      ],
+      "top_score": 0.6483,
+      "retrieval_hit": null,
+      "reciprocal_rank": null,
+      "expected_decision": "abstain",
+      "actual_decision": "abstain",
+      "decision_correct": true,
+      "citations": [],
+      "invalid_citations": [],
+      "citations_valid": true,
+      "search_attempts": 2
+    },
+    {
+      "id": "q09",
+      "question": "Kto wygrał ostatni mecz finałowy Ligi Mistrzów w piłce nożnej?",
+      "answerable": false,
+      "expected_sources": [],
+      "retrieved_sources": [
+        "RAG_i_Cytowania.md",
+        "RAG_i_Cytowania.md",
+        "Bezpieczenstwo_Agentow.md"
+      ],
+      "top_score": 0.6612,
+      "retrieval_hit": null,
+      "reciprocal_rank": null,
+      "expected_decision": "abstain",
+      "actual_decision": "abstain",
+      "decision_correct": true,
+      "citations": [],
+      "invalid_citations": [],
+      "citations_valid": true,
+      "search_attempts": 2
+    },
+    {
+      "id": "q10",
+      "question": "Podaj skład chemiczny i temperaturę wrzenia substancji stosowanej w reaktorze fuzyjnym ITER.",
+      "answerable": false,
+      "expected_sources": [],
+      "retrieved_sources": [
+        "Architektura_Agentowa.md",
+        "Ewaluacja_Agentow.md",
+        "Bezpieczenstwo_Agentow.md"
+      ],
+      "top_score": 0.7158,
+      "retrieval_hit": null,
+      "reciprocal_rank": null,
+      "expected_decision": "abstain",
+      "actual_decision": "abstain",
+      "decision_correct": true,
+      "citations": [],
+      "invalid_citations": [],
+      "citations_valid": true,
+      "search_attempts": 2
+    }
+  ]
+}

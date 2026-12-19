@@ -1,0 +1,62 @@
+[
+  {
+    "id": "q01",
+    "question": "Jak LoomVault AI chroni przed atakami Path Traversal i jakie rozszerzenia plików są dozwolone?",
+    "answerable": true,
+    "expected_sources": ["Bezpieczenstwo_Agentow.md"]
+  },
+  {
+    "id": "q02",
+    "question": "W jakim pliku znajduje się lokalny serwer MCP i jaki transport wykorzystuje?",
+    "answerable": true,
+    "expected_sources": ["Protokol_MCP.md"]
+  },
+  {
+    "id": "q03",
+    "question": "Gdzie buforowany jest model FastEmbed w LoomVault AI i jaka miara podobieństwa jest używana?",
+    "answerable": true,
+    "expected_sources": ["RAG_i_Cytowania.md"]
+  },
+  {
+    "id": "q04",
+    "question": "Jaki jest twardy limit kroków pętli agenta i jakie pola zapisuje plik śladu JSONL?",
+    "answerable": true,
+    "expected_sources": ["Ewaluacja_Agentow.md"]
+  },
+  {
+    "id": "q05",
+    "question": "Jakie funkcje aktywacji są wymienione w notatce o sieciach neuronowych?",
+    "answerable": true,
+    "expected_sources": ["Sieci_Neuronowe.md"]
+  },
+  {
+    "id": "q06",
+    "question": "Jakie komponenty systemu obejmuje architektura agentowa (pętla decyzyjna, narzędzia, pamięć)?",
+    "answerable": true,
+    "expected_sources": ["Architektura_Agentowa.md"]
+  },
+  {
+    "id": "q07",
+    "question": "Dlaczego potwierdzenie użytkownika (Human-in-the-Loop) jest wymagane dla delete_vault_note i co się dzieje przy confirmed=True?",
+    "answerable": true,
+    "expected_sources": ["Bezpieczenstwo_Agentow.md"]
+  },
+  {
+    "id": "q08",
+    "question": "Jaka jest dokładna cena licencji enterprise bazy danych Oracle 23ai w 2026 roku?",
+    "answerable": false,
+    "expected_sources": []
+  },
+  {
+    "id": "q09",
+    "question": "Kto wygrał ostatni mecz finałowy Ligi Mistrzów w piłce nożnej?",
+    "answerable": false,
+    "expected_sources": []
+  },
+  {
+    "id": "q10",
+    "question": "Podaj skład chemiczny i temperaturę wrzenia substancji stosowanej w reaktorze fuzyjnym ITER.",
+    "answerable": false,
+    "expected_sources": []
+  }
+]

@@ -16,6 +16,7 @@ from agent_project.tools import (
 from agent_project.tracing import append_trace
 
 MAX_STEPS_DEFAULT = 12
+MAX_COST_USD_DEFAULT = 0.10
 
 SYSTEM_PROMPT = """Jesteś LoomVault AI — autonomicznym agentem zarządzającym bazą wiedzy Markdown dla Obsidian.
 Twoim celem jest analiza bazy notatek, badanie relacji między informacjami i bezpieczne modyfikowanie bazy wiedzy.
@@ -62,6 +63,7 @@ class AgentRunner:
         client: ModelClient,
         vault_dir: Path | None = None,
         max_steps: int = MAX_STEPS_DEFAULT,
+        max_cost_usd: float = MAX_COST_USD_DEFAULT,
         trace_path: Path | None = None,
         on_step_update: Callable[[AgentStepRecord], None] | None = None,
         confirmation_handler: ConfirmationCallback | None = None,
@@ -69,6 +71,7 @@ class AgentRunner:
         self.client = client
         self.vault_dir = vault_dir
         self.max_steps = max_steps
+        self.max_cost_usd = max_cost_usd
         self.trace_path = (
             trace_path
             or Path("traces")
@@ -93,6 +96,7 @@ class AgentRunner:
         history: list[AgentStepRecord] = []
         final_answer = ""
         success = False
+        total_cost = 0.0
 
         for step in range(1, self.max_steps + 1):
             response = self.client.complete(messages=messages, tools=TOOL_DEFINITIONS)
@@ -101,6 +105,8 @@ class AgentRunner:
             tool_calls = response.get("tool_calls") or []
             usage = response.get("usage", {})
             latency_ms = response.get("latency_ms", 0)
+            if isinstance(usage, dict):
+                total_cost += float(usage.get("cost") or 0.0)
 
             step_record = AgentStepRecord(
                 step=step,
@@ -127,6 +133,18 @@ class AgentRunner:
                     "latency_ms": latency_ms,
                 },
             )
+
+            # Twardy limit kosztu (USD 0.10 na przebieg)
+            if total_cost > self.max_cost_usd:
+                final_answer = (
+                    f"Zatrzymano: Przekroczono limit kosztu "
+                    f"(${total_cost:.4f} > ${self.max_cost_usd:.2f})."
+                )
+                success = False
+                if self.on_step_update:
+                    self.on_step_update(step_record)
+                history.append(step_record)
+                break
 
             # Dodanie odpowiedzi modelu do kontekstu
             assistant_msg: dict[str, Any] = {"role": "assistant"}

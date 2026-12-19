@@ -49,7 +49,7 @@
 - [x] Local Model Context Protocol (MCP) server (`src/agent_project/mcp_server.py`) reusing the shared tool layer.
 - [x] Interactive PySide6 Workbench v2 UI with provider selection (Mock, OpenRouter, local `.gguf`, Ollama / LM Studio) and trace history browser.
 - [x] Evidence-grounded RAG (`src/agent_project/rag.py`, `FastEmbed` cached in `.cache/fastembed`), `LangGraph` state graph (`src/agent_project/rag_graph.py`), citation verification, and 10-question evaluation (`src/agent_project/eval_rag.py`).
-- [ ] Multimodal parsing (VLM), Pydantic action planning, cost limit, and fixed evaluation suite.
+- [x] Multimodal control loop (`src/agent_project/vision_agent.py`), Pydantic `PlannedAction` validation, hard `$0.10` / `12`-step limits, prompt-injection guards, Before-vs-After evaluation (`src/agent_project/eval_stage4.py`), and fixed cases (`data/eval/etap4_cases.json`).
 
 ---
 
@@ -102,6 +102,9 @@ uv run --no-sync python -m agent_project.main --scenario rag-cited
 uv run --no-sync python -m agent_project.main --scenario rag-abstain
 uv run --no-sync python -m agent_project.main --eval-stage3
 
+# Stage 4: Multimodal VLM loop, Pydantic planning, safety guards & Before-vs-After eval
+uv run --no-sync python -m agent_project.main --eval-stage4
+
 # Live run with OpenRouter (model selectable via --model)
 uv run --no-sync python -m agent_project.main --live --model openrouter/free --goal "List vault notes"
 ```
@@ -116,6 +119,7 @@ uv run --no-sync python -m agent_project.mcp_server
 Architecture diagrams:
 - [docs/etap2_tool_control_diagram.md](docs/etap2_tool_control_diagram.md)
 - [docs/etap3_rag_graph_diagram.md](docs/etap3_rag_graph_diagram.md)
+- [docs/etap4_safe_vision_diagram.md](docs/etap4_safe_vision_diagram.md)
 
 ### Running Tests & Linting
 

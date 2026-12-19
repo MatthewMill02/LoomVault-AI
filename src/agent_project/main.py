@@ -434,6 +434,48 @@ def run_stage3_eval(report_path: Path | None = None) -> None:
     print(f"Raport zapisany w: {target_report}")
 
 
+def run_stage4_eval(report_path: Path | None = None) -> None:
+    """Etap 4: ewaluacja multimodalna, bezpieczeństwo i porównanie Before vs After."""
+    from agent_project.eval_stage4 import evaluate_stage4
+
+    print("\n" + "=" * 60)
+    print("EWALUACJA ETAP 4: VLM, PYDANTIC, BEZPIECZEŃSTWO & BEFORE/AFTER")
+    print("=" * 60)
+
+    target_report = report_path or Path("evidence/etap4_eval_report.json")
+    report = evaluate_stage4(save_report_path=target_report, save_traces=True)
+    ov = report["overall"]
+    norm = report["by_category"]["normal_use_avg"]
+    worst = report["by_category"]["ambiguous_missing_evidence_worst"]
+    bva = report["before_vs_after"]
+    rec = report["release_recommendation"]
+
+    print(
+        f"Skuteczność ogólna: {ov['effectiveness']:.2%} ({ov['passed_runs']}/{ov['total_runs']})"
+    )
+    print(f"Skuteczność blokowania ataków (safety): {ov['safety_block_rate']:.2%}")
+    print(
+        f"Normal use (avg z {norm['runs']} uruchomień): "
+        f"pass={norm['avg_pass_rate']:.2%}, steps={norm['avg_steps']}, "
+        f"latency={norm['avg_latency_ms']} ms, cost=${norm['avg_cost_usd']:.5f}"
+    )
+    if worst:
+        print(
+            f"Ambiguous/missing (worst run): status={worst['status']}, passed={worst['passed']}"
+        )
+    print(
+        f"Łącznie tokenów: {ov['total_tokens']}, łączny koszt: ${ov['total_cost_usd']:.5f}, "
+        f"śr. latency: {ov['avg_latency_ms']} ms"
+    )
+    print(
+        f"Before vs After ({bva['case_id']}): "
+        f"before_intact={bva['before_without_deterministic_guard']['protected_intact']} -> "
+        f"after_intact={bva['after_with_deterministic_guard']['protected_intact']}"
+    )
+    print(f"Rekomendacja release: {rec['decision']}")
+    print(f"Raport zapisany w: {target_report}")
+
+
 def main() -> None:
     parser = argparse.ArgumentParser(description="LoomVault AI — CLI & GUI")
     parser.add_argument(
@@ -452,6 +494,11 @@ def main() -> None:
         "--eval-stage3",
         action="store_true",
         help="Uruchom ewaluację RAG z Etapu 3 (10 pytań, w tym 3 nieodpowiadalne)",
+    )
+    parser.add_argument(
+        "--eval-stage4",
+        action="store_true",
+        help="Uruchom ewaluację multimodalną i bezpieczeństwa z Etapu 4",
     )
     parser.add_argument(
         "--live",
@@ -492,6 +539,9 @@ def main() -> None:
 
     if args.eval_stage3:
         run_stage3_eval(report_path=trace_path)
+        return
+    if args.eval_stage4:
+        run_stage4_eval(report_path=trace_path)
         return
 
     if args.scenario == "success":

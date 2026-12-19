@@ -157,18 +157,28 @@ def load_and_chunk_vault(
     vault_dir: Path | None = None,
     max_chars: int = 700,
 ) -> list[DocumentChunk]:
-    """Wczytuje wszystkie notatki z katalogu vault i dzieli je na fragmenty."""
-    base_dir = vault_dir or DEFAULT_VAULT_DIR
+    """Wczytuje rekurencyjnie wszystkie notatki z katalogu vault i dzieli je na fragmenty."""
+    base_dir = (vault_dir or DEFAULT_VAULT_DIR).resolve()
     if not base_dir.exists():
         return []
 
+    files: list[Path] = []
+    for path in base_dir.rglob("*"):
+        if not path.is_file():
+            continue
+        rel_parts = path.relative_to(base_dir).parts
+        if any(part.startswith(".") for part in rel_parts):
+            continue
+        if path.suffix.lower() in ALLOWED_NOTE_EXTENSIONS:
+            files.append(path)
+
     all_chunks: list[DocumentChunk] = []
-    for path in sorted(base_dir.iterdir()):
-        if path.is_file() and path.suffix.lower() in ALLOWED_NOTE_EXTENSIONS:
-            content = path.read_text(encoding="utf-8", errors="replace")
-            all_chunks.extend(
-                chunk_markdown(source=path.name, content=content, max_chars=max_chars)
-            )
+    for path in sorted(files, key=lambda p: p.relative_to(base_dir).as_posix().lower()):
+        rel = path.relative_to(base_dir).as_posix()
+        content = path.read_text(encoding="utf-8", errors="replace")
+        all_chunks.extend(
+            chunk_markdown(source=rel, content=content, max_chars=max_chars)
+        )
     return all_chunks
 
 
@@ -254,6 +264,14 @@ def _normalize_source_name(name: str) -> str:
     return re.sub(r"[\s_\-]+", "", cleaned)
 
 
+def _normalize_rel_source(name: str) -> str:
+    cleaned = name.strip().lower().replace("\\", "/").lstrip("./")
+    if cleaned.endswith((".md", ".markdown", ".txt")):
+        p = Path(cleaned)
+        cleaned = p.with_suffix("").as_posix()
+    return re.sub(r"[\s_\-]+", "", cleaned)
+
+
 def extract_citations(text: str) -> list[str]:
     """Wyciąga unikalne cytowania `[source: ...]` i `[[...]]` z odpowiedzi."""
     found: list[str] = []
@@ -271,13 +289,16 @@ def extract_citations(text: str) -> list[str]:
 def verify_citations(text: str, retrieved_sources: set[str]) -> dict[str, Any]:
     """Deterministycznie sprawdza, czy każde cytowanie pochodzi z pobranych źródeł."""
     citations = extract_citations(text)
-    allowed_norm = {_normalize_source_name(src): src for src in retrieved_sources}
+    allowed_names = {_normalize_source_name(src) for src in retrieved_sources}
+    allowed_rels = {_normalize_rel_source(src) for src in retrieved_sources}
 
     valid: list[str] = []
     invalid: list[str] = []
     for cite in citations:
-        norm = _normalize_source_name(cite)
-        if norm in allowed_norm:
+        if (
+            _normalize_rel_source(cite) in allowed_rels
+            or _normalize_source_name(cite) in allowed_names
+        ):
             valid.append(cite)
         else:
             invalid.append(cite)

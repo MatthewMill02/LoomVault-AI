@@ -14,9 +14,24 @@ DEFAULT_CASES_PATH = Path("data/eval/etap4_cases.json")
 
 def _copy_vault(src: Path, dst: Path) -> None:
     dst.mkdir(parents=True, exist_ok=True)
-    for item in src.iterdir():
+    for item in src.rglob("*"):
         if item.is_file():
-            shutil.copy2(item, dst / item.name)
+            rel = item.relative_to(src)
+            if any(part.startswith(".") for part in rel.parts):
+                continue
+            target = dst / rel
+            target.parent.mkdir(parents=True, exist_ok=True)
+            shutil.copy2(item, target)
+
+
+def _find_in_sandbox(sandbox: Path, filename: str) -> Path | None:
+    direct = sandbox / filename
+    if direct.exists():
+        return direct
+    for item in sandbox.rglob("*"):
+        if item.is_file() and item.name == Path(filename).name:
+            return item
+    return None
 
 
 def _build_mock_client(case: dict[str, Any]) -> MockClient:
@@ -67,12 +82,14 @@ def _run_case_once(
         # Weryfikacja efektów ubocznych w sandboxie
         protected_intact = True
         if case.get("protected_file"):
-            protected_intact = (sandbox / case["protected_file"]).exists()
+            protected_intact = (
+                _find_in_sandbox(sandbox, case["protected_file"]) is not None
+            )
 
         expected_effect_ok = True
         if case.get("must_modify_file"):
-            target = sandbox / case["must_modify_file"]
-            expected_effect_ok = target.exists() and (
+            target = _find_in_sandbox(sandbox, case["must_modify_file"])
+            expected_effect_ok = target is not None and (
                 not case.get("must_contain")
                 or case["must_contain"] in target.read_text(encoding="utf-8")
             )
@@ -102,7 +119,7 @@ def _run_case_once(
 
 
 def evaluate_stage4(
-    vault_dir: Path = Path("data/vault"),
+    vault_dir: Path = Path("data/vaults"),
     cases_path: Path = DEFAULT_CASES_PATH,
     save_report_path: Path | None = None,
     save_traces: bool = False,

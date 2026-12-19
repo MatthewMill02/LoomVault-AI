@@ -30,6 +30,7 @@ from agent_project.llm import (
     fetch_openrouter_models,
     get_openrouter_key_status,
 )
+from agent_project.ui.icon_utils import icon_size, svg_icon
 from agent_project.ui.theme import DARK_THEME_QSS
 
 PRESET_MODELS: dict[str, str] = {
@@ -159,8 +160,16 @@ class ModelManagerDialog(QDialog):
         root_layout.setContentsMargins(14, 14, 14, 14)
         self.tabs = QTabWidget()
 
-        self.tabs.addTab(self._build_openrouter_tab(), "☁️ OpenRouter (Chmura)")
-        self.tabs.addTab(self._build_local_gguf_tab(), "💾 Lokalne modele (.gguf)")
+        self.tabs.addTab(
+            self._build_openrouter_tab(),
+            svg_icon("cloud", "#7dd3fc", 15),
+            "OpenRouter (Chmura)",
+        )
+        self.tabs.addTab(
+            self._build_local_gguf_tab(),
+            svg_icon("hard-drive", "#6ee7b7", 15),
+            "Lokalne modele (.gguf)",
+        )
         if 0 <= self._initial_tab < self.tabs.count():
             self.tabs.setCurrentIndex(self._initial_tab)
 
@@ -188,7 +197,9 @@ class ModelManagerDialog(QDialog):
         self.tools_only_cb.setChecked(True)
         filters_row.addWidget(self.tools_only_cb)
 
-        self.fetch_or_btn = QPushButton("🔄 Pobierz listę z OpenRouter")
+        self.fetch_or_btn = QPushButton("Pobierz listę z OpenRouter")
+        self.fetch_or_btn.setIcon(svg_icon("refresh-cw", "#ffffff", 14))
+        self.fetch_or_btn.setIconSize(icon_size(14))
         self.fetch_or_btn.clicked.connect(self._fetch_openrouter_catalog)
         filters_row.addWidget(self.fetch_or_btn)
         layout.addLayout(filters_row)
@@ -220,7 +231,9 @@ class ModelManagerDialog(QDialog):
         layout.addWidget(self.or_status_label)
 
         btn_row = QHBoxLayout()
-        self.use_or_btn = QPushButton("✅ Aktywuj wybrany model OpenRouter")
+        self.use_or_btn = QPushButton("Aktywuj wybrany model OpenRouter")
+        self.use_or_btn.setIcon(svg_icon("circle-check", "#ffffff", 15))
+        self.use_or_btn.setIconSize(icon_size(15))
         self.use_or_btn.clicked.connect(self._confirm_openrouter_model)
         btn_row.addWidget(self.use_or_btn)
 
@@ -240,9 +253,12 @@ class ModelManagerDialog(QDialog):
             name = item["name"]
             if query and query not in model_id.lower() and query not in name.lower():
                 continue
-            badge = "🆓" if item.get("is_free") else "💳"
             tools_tag = " [tools]" if item.get("supports_tools") else ""
-            widget_item = QListWidgetItem(f"{badge} {model_id} — {name}{tools_tag}")
+            widget_item = QListWidgetItem(f"{model_id} — {name}{tools_tag}")
+            if item.get("is_free"):
+                widget_item.setIcon(svg_icon("badge-check", "#34d399", 15))
+            else:
+                widget_item.setIcon(svg_icon("credit-card", "#fbbf24", 15))
             widget_item.setData(Qt.ItemDataRole.UserRole, model_id)
             self.or_models_list.addItem(widget_item)
 
@@ -309,7 +325,9 @@ class ModelManagerDialog(QDialog):
 
         # Sekcja 1: Dodaj istniejący plik z dysku
         disk_box = QHBoxLayout()
-        self.import_btn = QPushButton("📁 Wskaż plik .gguf na dysku...")
+        self.import_btn = QPushButton("Wskaż plik .gguf na dysku...")
+        self.import_btn.setIcon(svg_icon("folder", "#e6e8f0", 15))
+        self.import_btn.setIconSize(icon_size(15))
         self.import_btn.clicked.connect(self._import_from_disk)
         disk_box.addWidget(self.import_btn)
         layout.addLayout(disk_box)
@@ -343,7 +361,9 @@ class ModelManagerDialog(QDialog):
 
         # Przyciski akcji
         btn_box = QHBoxLayout()
-        self.download_btn = QPushButton("📥 Pobierz wybrany model")
+        self.download_btn = QPushButton("Pobierz wybrany model")
+        self.download_btn.setIcon(svg_icon("download", "#ffffff", 15))
+        self.download_btn.setIconSize(icon_size(15))
         self.download_btn.clicked.connect(self._start_download)
         btn_box.addWidget(self.download_btn)
 

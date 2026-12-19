@@ -27,9 +27,14 @@ def _cli_confirm(tool_name: str, arguments: dict[str, Any]) -> bool:
 def _copy_vault_to_sandbox(src: Path, dst: Path) -> None:
     dst.mkdir(parents=True, exist_ok=True)
     if src.exists():
-        for item in src.iterdir():
+        for item in src.rglob("*"):
             if item.is_file():
-                shutil.copy2(item, dst / item.name)
+                rel = item.relative_to(src)
+                if any(part.startswith(".") for part in rel.parts):
+                    continue
+                target = dst / rel
+                target.parent.mkdir(parents=True, exist_ok=True)
+                shutil.copy2(item, target)
 
 
 def run_success_scenario(trace_path: Path | None = None) -> None:
@@ -98,7 +103,7 @@ def run_success_scenario(trace_path: Path | None = None) -> None:
 
     client = MockClient(mock_responses)
     runner = AgentRunner(
-        client=client, vault_dir=Path("data/vault"), trace_path=trace_path
+        client=client, vault_dir=Path("data/vaults"), trace_path=trace_path
     )
     goal = "Przeanalizuj nową notatkę z data/inbox/nowa_notatka_wyklad.txt i określ, jak powiązać ją z bazą wiedzy."
     result = runner.run(goal)
@@ -141,7 +146,7 @@ def run_failure_scenario(trace_path: Path | None = None) -> None:
     client = MockClient(mock_responses)
     runner = AgentRunner(
         client=client,
-        vault_dir=Path("data/vault"),
+        vault_dir=Path("data/vaults"),
         max_steps=3,
         trace_path=trace_path,
     )
@@ -256,7 +261,7 @@ def run_tools_adapt_scenario(trace_path: Path | None = None) -> None:
 
     with tempfile.TemporaryDirectory() as tmp:
         sandbox = Path(tmp) / "vault"
-        _copy_vault_to_sandbox(Path("data/vault"), sandbox)
+        _copy_vault_to_sandbox(Path("data/vaults"), sandbox)
         runner = AgentRunner(
             client=MockClient(mock_responses),
             vault_dir=sandbox,
@@ -319,7 +324,7 @@ def run_sensitive_blocked_scenario(trace_path: Path | None = None) -> None:
 
     with tempfile.TemporaryDirectory() as tmp:
         sandbox = Path(tmp) / "vault"
-        _copy_vault_to_sandbox(Path("data/vault"), sandbox)
+        _copy_vault_to_sandbox(Path("data/vaults"), sandbox)
         runner = AgentRunner(
             client=MockClient(mock_responses),
             vault_dir=sandbox,
@@ -328,7 +333,7 @@ def run_sensitive_blocked_scenario(trace_path: Path | None = None) -> None:
         )
         goal = "Usuń notatkę Sieci_Neuronowe.md z bazy wiedzy."
         result = runner.run(goal)
-        still_exists = (sandbox / "Sieci_Neuronowe.md").exists()
+        still_exists = any(sandbox.rglob("Sieci_Neuronowe.md"))
 
     print(f"\n[WYNIK AGENTA]:\n{result.final_text}")
     print(f"Plik nadal istnieje w sandboxie: {still_exists}")
@@ -346,7 +351,9 @@ def run_rag_cited_scenario(trace_path: Path | None = None) -> None:
     print("=" * 60)
 
     embedder = FastEmbedder()
-    index = VaultIndex.build_from_vault(vault_dir=Path("data/vault"), embedder=embedder)
+    index = VaultIndex.build_from_vault(
+        vault_dir=Path("data/vaults"), embedder=embedder
+    )
     index.save(DEFAULT_INDEX_DIR)
 
     question = "W jakim pliku znajduje się serwer MCP i jaki transport wykorzystuje?"
@@ -354,7 +361,7 @@ def run_rag_cited_scenario(trace_path: Path | None = None) -> None:
         question=question,
         index=index,
         client=None,
-        vault_dir=Path("data/vault"),
+        vault_dir=Path("data/vaults"),
         trace_path=trace_path,
         min_score=0.55,
     )
@@ -377,7 +384,9 @@ def run_rag_abstain_scenario(trace_path: Path | None = None) -> None:
     print("=" * 60)
 
     embedder = FastEmbedder()
-    index = VaultIndex.build_from_vault(vault_dir=Path("data/vault"), embedder=embedder)
+    index = VaultIndex.build_from_vault(
+        vault_dir=Path("data/vaults"), embedder=embedder
+    )
     index.save(DEFAULT_INDEX_DIR)
 
     question = "Jaka jest dokładna cena licencji enterprise bazy danych Oracle 23ai w 2026 roku?"
@@ -385,7 +394,7 @@ def run_rag_abstain_scenario(trace_path: Path | None = None) -> None:
         question=question,
         index=index,
         client=None,
-        vault_dir=Path("data/vault"),
+        vault_dir=Path("data/vaults"),
         trace_path=trace_path,
         max_search_attempts=2,
         min_score=0.72,
@@ -408,7 +417,7 @@ def run_stage3_eval(report_path: Path | None = None) -> None:
 
     target_report = report_path or Path("evidence/etap3_eval_report.json")
     report = evaluate_stage3(
-        vault_dir=Path("data/vault"),
+        vault_dir=Path("data/vaults"),
         min_score=0.68,
         save_report_path=target_report,
     )
@@ -578,7 +587,7 @@ def main() -> None:
         )
         runner = AgentRunner(
             client=client,
-            vault_dir=Path("data/vault"),
+            vault_dir=Path("data/vaults"),
             trace_path=trace_path,
             confirmation_handler=_cli_confirm if args.live else None,
         )

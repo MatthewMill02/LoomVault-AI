@@ -12,6 +12,7 @@ build/
 traces/*
 !traces/.gitkeep
 .cache/
+.loomvault_settings.json
 *.code-workspace
 analiza
 models/*

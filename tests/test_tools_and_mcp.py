@@ -6,7 +6,7 @@ from pathlib import Path
 
 from agent_project.agent import AgentRunner
 from agent_project.llm import MockClient
-from agent_project.mcp_server import create_mcp_server
+from agent_project.mcp_server import build_mcp_client_config, create_mcp_server
 from agent_project.tools import (
     _get_safe_vault_path,
     execute_tool_structured,
@@ -260,7 +260,14 @@ def test_agent_adapts_after_already_exists_and_logs_provider(tmp_path: Path) -> 
 def test_mcp_server_reuses_tools_and_enforces_confirmation(tmp_path: Path) -> None:
     vault = tmp_path / "vault"
     vault.mkdir()
-    server = create_mcp_server(vault_dir=vault, confirmation_handler=None)
+    inbox = tmp_path / "inbox"
+    inbox.mkdir()
+    (inbox / "raw_lecture.txt").write_text("Surowa notatka z wykladu", encoding="utf-8")
+    server = create_mcp_server(
+        vault_dir=vault,
+        confirmation_handler=None,
+        inbox_dir=inbox,
+    )
 
     async def _exercise() -> None:
         tools = await server.list_tools()
@@ -269,10 +276,28 @@ def test_mcp_server_reuses_tools_and_enforces_confirmation(tmp_path: Path) -> No
             "list_vault_notes",
             "read_vault_note",
             "search_vault_notes",
+            "create_vault_folder",
             "create_vault_note",
             "append_vault_section",
             "delete_vault_note",
+            "list_inbox_notes",
+            "read_inbox_note",
         }.issubset(names)
+
+        # Create folder (knowledge base) via MCP
+        folder_res = await server.call_tool(
+            "create_vault_folder", {"folder_path": "Big_Data"}
+        )
+        assert (vault / "Big_Data").is_dir()
+        assert "Big_Data" in str(folder_res)
+
+        # Inbox read via MCP
+        inbox_list = await server.call_tool("list_inbox_notes", {})
+        assert "raw_lecture.txt" in str(inbox_list)
+        inbox_read = await server.call_tool(
+            "read_inbox_note", {"filename": "raw_lecture.txt"}
+        )
+        assert "Surowa notatka z wykladu" in str(inbox_read)
 
         # Create via MCP
         created = await server.call_tool(
@@ -294,3 +319,10 @@ def test_mcp_server_reuses_tools_and_enforces_confirmation(tmp_path: Path) -> No
         assert (vault / "MCP_Note.md").exists()
 
     asyncio.run(_exercise())
+
+    cfg = build_mcp_client_config(vault_dir=vault, inbox_dir=inbox)
+    entry = cfg["mcpServers"]["loomvault-mcp"]
+    assert "-m" in entry["args"]
+    assert "agent_project.mcp_server" in entry["args"]
+    assert "--vault-dir" in entry["args"]
+    assert "--inbox-dir" in entry["args"]

@@ -1,5 +1,14 @@
 """Wspólny motyw graficzny QSS dla LoomVault AI Workbench (PySide6)."""
 
+from pathlib import Path
+
+_RADIO_CHECKED_SVG = (
+    Path(__file__).resolve().parent / "icons" / "radio-checked-green.svg"
+).as_posix()
+_RADIO_UNCHECKED_SVG = (
+    Path(__file__).resolve().parent / "icons" / "radio-unchecked.svg"
+).as_posix()
+
 DARK_THEME_QSS = """
 /* ===== Baza ===== */
 QMainWindow, QDialog, QWidget {
@@ -54,10 +63,52 @@ QPushButton.navBtn:checked {
     font-weight: 600;
 }
 
-/* ===== Nagłówek ===== */
+/* ===== Nagłówek i pozioma nawigacja ===== */
 QFrame#topHeader {
     background-color: #131620;
     border-bottom: 1px solid #232838;
+}
+
+QPushButton.topNavBtn {
+    background-color: transparent;
+    color: #a8b0c6;
+    border: 1px solid transparent;
+    border-radius: 8px;
+    padding: 7px 14px;
+    font-size: 13px;
+    font-weight: 600;
+}
+
+QPushButton.topNavBtn:hover {
+    background-color: #1e2332;
+    color: #f1f3f9;
+}
+
+QPushButton.topNavBtn:checked {
+    background-color: #262044;
+    color: #e4dcff;
+    border: 1px solid #5c46a6;
+}
+
+QPushButton.modeBtn {
+    background-color: #181b25;
+    color: #9aa2ba;
+    border: 1px solid #2a2f40;
+    border-radius: 7px;
+    padding: 5px 11px;
+    font-size: 12px;
+    font-weight: 600;
+}
+
+QPushButton.modeBtn:hover {
+    color: #e6e8f0;
+    border-color: #464e6a;
+}
+
+QPushButton.modeBtn:checked {
+    background-color: #262044;
+    color: #d8ccff;
+    border: 1px solid #7c5cff;
 }
 
 QLabel#pageTitle {
@@ -73,31 +124,31 @@ QLabel#pageSubtitle {
 
 /* ===== Karty i kontenery ===== */
 QFrame.card {
-    background-color: #161923;
-    border: 1px solid #252a3b;
+    background-color: #0f1117;
+    border: 1px solid #24262e;
     border-radius: 10px;
 }
 
 QFrame.subCard {
-    background-color: #1c202e;
-    border: 1px solid #2b3146;
+    background-color: #16171c;
+    border: 1px solid #282a31;
     border-radius: 8px;
 }
 
 QFrame.providerCard {
-    background-color: #191d28;
-    border: 1px solid #2b3146;
+    background-color: #14151a;
+    border: 1px solid #282a31;
     border-radius: 10px;
 }
 
 QFrame.providerCard[selected="true"] {
-    background-color: #201c36;
+    background-color: #1d192b;
     border: 1.5px solid #7c5cff;
 }
 
 QFrame.kpiCard {
-    background-color: #1c202e;
-    border: 1px solid #293044;
+    background-color: #16171c;
+    border: 1px solid #282a31;
     border-radius: 8px;
 }
 
@@ -134,12 +185,12 @@ QLabel.badge {
 
 /* ===== Kontrolki tekstowe i listy ===== */
 QTextEdit, QTextBrowser, QListWidget, QTreeWidget {
-    background-color: #12151d;
-    border: 1px solid #252a3b;
+    background-color: #141518;
+    border: 1px solid #282a31;
     border-radius: 8px;
-    color: #e6e8f0;
-    padding: 6px;
-    selection-background-color: #5b3fd6;
+    color: #dcdce0;
+    padding: 8px;
+    selection-background-color: #46387a;
     selection-color: #ffffff;
 }
 
@@ -293,8 +344,18 @@ QRadioButton, QCheckBox {
 }
 
 QRadioButton::indicator, QCheckBox::indicator {
-    width: 16px;
-    height: 16px;
+    width: 18px;
+    height: 18px;
+}
+
+QRadioButton::indicator:unchecked {
+    border: none;
+    image: url("__RADIO_UNCHECKED_SVG__");
+}
+
+QRadioButton::indicator:checked {
+    border: none;
+    image: url("__RADIO_CHECKED_SVG__");
 }
 
 /* ===== Zakładki ===== */
@@ -408,4 +469,6 @@ QScrollArea {
 QScrollArea > QWidget > QWidget {
     background: transparent;
 }
-"""
+""".replace("__RADIO_CHECKED_SVG__", _RADIO_CHECKED_SVG).replace(
+    "__RADIO_UNCHECKED_SVG__", _RADIO_UNCHECKED_SVG
+)

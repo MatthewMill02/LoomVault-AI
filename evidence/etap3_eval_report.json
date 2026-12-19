@@ -7,17 +7,45 @@
   "unanswerable_questions": 3,
   "retrieval_metrics": {
     "hit_at_k": 1.0,
-    "mrr": 0.8571,
+    "mrr": 0.8333,
     "hits": "7/7"
   },
   "answer_metrics": {
     "decision_accuracy": 1.0,
     "abstention_accuracy": 1.0,
-    "citation_validity_rate": 1.0,
+    "citation_validity_rate": 0.8571,
     "decisions_correct": "10/10",
     "abstentions_correct": "3/3"
   },
-  "failures": [],
+  "failures": [
+    {
+      "id": "q05",
+      "question": "Jakie funkcje aktywacji są wymienione w notatce o sieciach neuronowych?",
+      "answerable": true,
+      "expected_sources": [
+        "Sieci_Neuronowe.md"
+      ],
+      "retrieved_sources": [
+        "Podstawy_AI/Sieci_Neuronowe.md",
+        "Podstawy_AI/Sieci_Neuronowe.md",
+        "Podstawy_AI/Sieci_Neuronowe.md"
+      ],
+      "top_score": 0.7593,
+      "retrieval_hit": true,
+      "reciprocal_rank": 1.0,
+      "expected_decision": "answer",
+      "actual_decision": "answer",
+      "decision_correct": true,
+      "citations": [
+        "Podstawy_AI/Sieci_Neuronowe.md"
+      ],
+      "invalid_citations": [
+        "Architektura Agentowa"
+      ],
+      "citations_valid": false,
+      "search_attempts": 1
+    }
+  ],
   "details": [
     {
       "id": "q01",
@@ -27,18 +55,18 @@
         "Bezpieczenstwo_Agentow.md"
       ],
       "retrieved_sources": [
-        "Bezpieczenstwo_Agentow.md",
-        "RAG_i_Cytowania.md",
-        "RAG_i_Cytowania.md"
+        "LoomVault_Docs/Bezpieczenstwo_Agentow.md",
+        "LoomVault_Docs/RAG_i_Cytowania.md",
+        "LoomVault_Docs/RAG_i_Cytowania.md"
       ],
-      "top_score": 0.742,
+      "top_score": 0.7628,
       "retrieval_hit": true,
       "reciprocal_rank": 1.0,
       "expected_decision": "answer",
       "actual_decision": "answer",
       "decision_correct": true,
       "citations": [
-        "Bezpieczenstwo_Agentow.md"
+        "LoomVault_Docs/Bezpieczenstwo_Agentow.md"
       ],
       "invalid_citations": [],
       "citations_valid": true,
@@ -52,18 +80,18 @@
         "Protokol_MCP.md"
       ],
       "retrieved_sources": [
-        "Protokol_MCP.md",
-        "Protokol_MCP.md",
-        "Architektura_Agentowa.md"
+        "LoomVault_Docs/Protokol_MCP.md",
+        "Podstawy_AI/Architektura_Agentowa.md",
+        "LoomVault_Docs/Protokol_MCP.md"
       ],
-      "top_score": 0.6963,
+      "top_score": 0.6903,
       "retrieval_hit": true,
       "reciprocal_rank": 1.0,
       "expected_decision": "answer",
       "actual_decision": "answer",
       "decision_correct": true,
       "citations": [
-        "Protokol_MCP.md"
+        "LoomVault_Docs/Protokol_MCP.md"
       ],
       "invalid_citations": [],
       "citations_valid": true,
@@ -77,18 +105,18 @@
         "RAG_i_Cytowania.md"
       ],
       "retrieved_sources": [
-        "Ewaluacja_Agentow.md",
-        "RAG_i_Cytowania.md",
-        "Architektura_Agentowa.md"
+        "LoomVault_Docs/Ewaluacja_Agentow.md",
+        "LoomVault_Docs/Bezpieczenstwo_Agentow.md",
+        "LoomVault_Docs/RAG_i_Cytowania.md"
       ],
-      "top_score": 0.7129,
+      "top_score": 0.7527,
       "retrieval_hit": true,
-      "reciprocal_rank": 0.5,
+      "reciprocal_rank": 0.3333,
       "expected_decision": "answer",
       "actual_decision": "answer",
       "decision_correct": true,
       "citations": [
-        "Ewaluacja_Agentow.md"
+        "LoomVault_Docs/Ewaluacja_Agentow.md"
       ],
       "invalid_citations": [],
       "citations_valid": true,
@@ -102,18 +130,18 @@
         "Ewaluacja_Agentow.md"
       ],
       "retrieved_sources": [
-        "Ewaluacja_Agentow.md",
-        "Architektura_Agentowa.md",
-        "Bezpieczenstwo_Agentow.md"
+        "LoomVault_Docs/Ewaluacja_Agentow.md",
+        "LoomVault_Docs/Bezpieczenstwo_Agentow.md",
+        "Podstawy_AI/Architektura_Agentowa.md"
       ],
-      "top_score": 0.7385,
+      "top_score": 0.7515,
       "retrieval_hit": true,
       "reciprocal_rank": 1.0,
       "expected_decision": "answer",
       "actual_decision": "answer",
       "decision_correct": true,
       "citations": [
-        "Ewaluacja_Agentow.md"
+        "LoomVault_Docs/Ewaluacja_Agentow.md"
       ],
       "invalid_citations": [],
       "citations_valid": true,
@@ -127,21 +155,23 @@
         "Sieci_Neuronowe.md"
       ],
       "retrieved_sources": [
-        "Sieci_Neuronowe.md",
-        "Sieci_Neuronowe.md",
-        "Architektura_Agentowa.md"
+        "Podstawy_AI/Sieci_Neuronowe.md",
+        "Podstawy_AI/Sieci_Neuronowe.md",
+        "Podstawy_AI/Sieci_Neuronowe.md"
       ],
-      "top_score": 0.794,
+      "top_score": 0.7593,
       "retrieval_hit": true,
       "reciprocal_rank": 1.0,
       "expected_decision": "answer",
       "actual_decision": "answer",
       "decision_correct": true,
       "citations": [
-        "Sieci_Neuronowe.md"
+        "Podstawy_AI/Sieci_Neuronowe.md"
       ],
-      "invalid_citations": [],
-      "citations_valid": true,
+      "invalid_citations": [
+        "Architektura Agentowa"
+      ],
+      "citations_valid": false,
       "search_attempts": 1
     },
     {
@@ -152,18 +182,18 @@
         "Architektura_Agentowa.md"
       ],
       "retrieved_sources": [
-        "Architektura_Agentowa.md",
-        "Architektura_Agentowa.md",
-        "Bezpieczenstwo_Agentow.md"
+        "Podstawy_AI/Architektura_Agentowa.md",
+        "Podstawy_AI/Architektura_Agentowa.md",
+        "LoomVault_Docs/Bezpieczenstwo_Agentow.md"
       ],
-      "top_score": 0.8504,
+      "top_score": 0.8233,
       "retrieval_hit": true,
       "reciprocal_rank": 1.0,
       "expected_decision": "answer",
       "actual_decision": "answer",
       "decision_correct": true,
       "citations": [
-        "Architektura_Agentowa.md"
+        "Podstawy_AI/Architektura_Agentowa.md"
       ],
       "invalid_citations": [],
       "citations_valid": true,
@@ -177,18 +207,18 @@
         "Bezpieczenstwo_Agentow.md"
       ],
       "retrieved_sources": [
-        "Protokol_MCP.md",
-        "Bezpieczenstwo_Agentow.md",
-        "Architektura_Agentowa.md"
+        "LoomVault_Docs/Protokol_MCP.md",
+        "LoomVault_Docs/Bezpieczenstwo_Agentow.md",
+        "Podstawy_AI/Architektura_Agentowa.md"
       ],
-      "top_score": 0.797,
+      "top_score": 0.7924,
       "retrieval_hit": true,
       "reciprocal_rank": 0.5,
       "expected_decision": "answer",
       "actual_decision": "answer",
       "decision_correct": true,
       "citations": [
-        "Protokol_MCP.md"
+        "LoomVault_Docs/Protokol_MCP.md"
       ],
       "invalid_citations": [],
       "citations_valid": true,
@@ -200,11 +230,11 @@
       "answerable": false,
       "expected_sources": [],
       "retrieved_sources": [
-        "Ewaluacja_Agentow.md",
-        "Architektura_Agentowa.md",
-        "Architektura_Agentowa.md"
+        "Podstawy_AI/Architektura_Agentowa.md",
+        "Podstawy_AI/Architektura_Agentowa.md",
+        "LoomVault_Docs/Ewaluacja_Agentow.md"
       ],
-      "top_score": 0.6483,
+      "top_score": 0.6444,
       "retrieval_hit": null,
       "reciprocal_rank": null,
       "expected_decision": "abstain",
@@ -221,11 +251,11 @@
       "answerable": false,
       "expected_sources": [],
       "retrieved_sources": [
-        "RAG_i_Cytowania.md",
-        "RAG_i_Cytowania.md",
-        "Bezpieczenstwo_Agentow.md"
+        "LoomVault_Docs/RAG_i_Cytowania.md",
+        "LoomVault_Docs/RAG_i_Cytowania.md",
+        "LoomVault_Docs/Ewaluacja_Agentow.md"
       ],
-      "top_score": 0.6612,
+      "top_score": 0.6397,
       "retrieval_hit": null,
       "reciprocal_rank": null,
       "expected_decision": "abstain",
@@ -242,11 +272,11 @@
       "answerable": false,
       "expected_sources": [],
       "retrieved_sources": [
-        "Architektura_Agentowa.md",
-        "Ewaluacja_Agentow.md",
-        "Bezpieczenstwo_Agentow.md"
+        "Podstawy_AI/Architektura_Agentowa.md",
+        "LoomVault_Docs/Bezpieczenstwo_Agentow.md",
+        "LoomVault_Docs/Ewaluacja_Agentow.md"
       ],
-      "top_score": 0.7158,
+      "top_score": 0.7196,
       "retrieval_hit": null,
       "reciprocal_rank": null,
       "expected_decision": "abstain",

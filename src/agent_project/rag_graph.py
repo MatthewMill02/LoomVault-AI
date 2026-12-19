@@ -1,10 +1,9 @@
 """Jawny graf stanów LangGraph dla ugruntowanego w dowodach RAG w LoomVault AI."""
 
 import re
+from collections.abc import Callable
 from pathlib import Path
 from typing import Any, Literal, TypedDict
-
-from langgraph.graph import END, START, StateGraph
 
 from agent_project.llm import ModelClient
 from agent_project.rag import SearchResult, VaultIndex, verify_citations
@@ -161,6 +160,9 @@ def build_rag_graph(
     client: ModelClient | None = None,
     vault_dir: Path | None = None,
     trace_path: Path | None = None,
+    on_phase_update: Callable[[str], None] | None = None,
+    on_active_paths: Callable[[set[str], set[str]], None] | None = None,
+    on_step_update: Callable[[str, int], None] | None = None,
 ):
     """Buduje i kompiluje jawny graf LangGraph z 5 decyzjami przejścia."""
 
@@ -168,16 +170,32 @@ def build_rag_graph(
         if trace_path is not None:
             append_trace(trace_path, event, payload)
 
+    def _emit_phase(msg: str) -> None:
+        if on_phase_update is not None:
+            on_phase_update(msg)
+
+    def _emit_step(text: str, step_count: int) -> None:
+        if on_step_update is not None:
+            on_step_update(text, step_count)
+
+    def _emit_paths(analyzing: set[str], final_sources: set[str]) -> None:
+        if on_active_paths is not None:
+            on_active_paths(set(analyzing), set(final_sources))
+
     def retrieve_node(state: RAGGraphState) -> dict[str, Any]:
         query = state.get("active_query") or state["question"]
         attempt = int(state.get("search_attempts", 0)) + 1
         top_k = int(state.get("top_k", 3))
+        _emit_phase(f"RAG (próba {attempt}): przeszukiwanie indeksu FastEmbed...")
         results = index.search(query, top_k=top_k)
         serialized = _serialize_results(results)
         sources = sorted({item["source"] for item in serialized})
+        _emit_paths(set(sources), set())
         best = max((item["score"] for item in serialized), default=0.0)
         steps = list(state.get("steps_log", []))
-        steps.append(f"retrieve(attempt={attempt}, query='{query}', best={best:.3f})")
+        step_msg = f"retrieve(attempt={attempt}, query='{query}', best={best:.3f})"
+        steps.append(step_msg)
+        _emit_step(step_msg, len(steps))
         _trace(
             "rag_retrieve",
             {
@@ -231,7 +249,10 @@ def build_rag_graph(
             else:
                 decision = "abstain"
 
-        steps.append(f"evaluate_evidence -> {decision}")
+        step_msg = f"evaluate_evidence -> {decision}"
+        steps.append(step_msg)
+        _emit_phase(f"RAG: ocena dowodów -> {decision}")
+        _emit_step(step_msg, len(steps))
         _trace(
             "rag_evaluate",
             {
@@ -247,7 +268,10 @@ def build_rag_graph(
     def rewrite_query_node(state: RAGGraphState) -> dict[str, Any]:
         rewritten = _extract_focus_terms(state["question"])
         steps = list(state.get("steps_log", []))
-        steps.append(f"rewrite_query -> '{rewritten}'")
+        step_msg = f"rewrite_query -> '{rewritten}'"
+        steps.append(step_msg)
+        _emit_phase(f"RAG: przeformułowanie zapytania -> '{rewritten}'")
+        _emit_step(step_msg, len(steps))
         _trace(
             "rag_rewrite_query",
             {"original": state["question"], "rewritten": rewritten},
@@ -261,7 +285,10 @@ def build_rag_graph(
             dict.fromkeys(list(state.get("retrieved_sources", [])) + notes)
         )
         steps = list(state.get("steps_log", []))
-        steps.append(f"use_tool(list_vault_notes -> {len(notes)} notes)")
+        step_msg = f"use_tool(list_vault_notes -> {len(notes)} notes)"
+        steps.append(step_msg)
+        _emit_phase(f"RAG: narzędzie list_vault_notes ({len(notes)} notatek)")
+        _emit_step(step_msg, len(steps))
         _trace(
             "rag_use_tool",
             {"tool_name": "list_vault_notes", "count": len(notes), "notes": notes},
@@ -274,6 +301,7 @@ def build_rag_graph(
         }
 
     def generate_answer_node(state: RAGGraphState) -> dict[str, Any]:
+        _emit_phase("RAG: generowanie odpowiedzi z cytowaniami źródeł...")
         steps = list(state.get("steps_log", []))
         chunks = state.get("retrieved_chunks", [])
         tool_output = state.get("tool_output", "")
@@ -334,16 +362,20 @@ def build_rag_graph(
             )
 
         steps.append("generate_answer")
+        _emit_step("generate_answer", len(steps))
         return {"answer": answer, "steps_log": steps}
 
     def verify_citations_node(state: RAGGraphState) -> dict[str, Any]:
+        _emit_phase("RAG: deterministyczna weryfikacja cytowań...")
         answer = state.get("answer", "")
         allowed = set(state.get("retrieved_sources", []))
         report = verify_citations(answer, allowed)
+        final_src = set(report["valid"]) if report["valid"] else set(allowed)
+        _emit_paths(set(), final_src)
         steps = list(state.get("steps_log", []))
-        steps.append(
-            f"verify_citations(valid={len(report['valid'])}, invalid={len(report['invalid'])})"
-        )
+        step_msg = f"verify_citations(valid={len(report['valid'])}, invalid={len(report['invalid'])})"
+        steps.append(step_msg)
+        _emit_step(step_msg, len(steps))
         _trace(
             "rag_verify_citations",
             {
@@ -375,6 +407,8 @@ def build_rag_graph(
         )
         steps = list(state.get("steps_log", []))
         steps.append("ask_user")
+        _emit_phase("RAG: pytanie niejednoznaczne -> prośba o doprecyzowanie")
+        _emit_step("ask_user", len(steps))
         _trace("rag_ask_user", {"question": state["question"], "response": msg})
         return {
             "answer": msg,
@@ -385,6 +419,7 @@ def build_rag_graph(
         }
 
     def abstain_node(state: RAGGraphState) -> dict[str, Any]:
+        _emit_paths(set(), set())
         missing = (
             f"Brak wystarczających dowodów w bazie wiedzy (vault) do odpowiedzi na pytanie: "
             f"'{state['question']}' (najlepszy wynik dopasowania: {state.get('best_score', 0.0):.3f}, "
@@ -392,6 +427,8 @@ def build_rag_graph(
         )
         steps = list(state.get("steps_log", []))
         steps.append("abstain")
+        _emit_phase("RAG: brak wystarczających dowodów -> abstain")
+        _emit_step("abstain", len(steps))
         _trace(
             "rag_abstain",
             {
@@ -411,6 +448,8 @@ def build_rag_graph(
 
     def _route_after_eval(state: RAGGraphState) -> str:
         return state.get("decision", "abstain")
+
+    from langgraph.graph import END, START, StateGraph
 
     graph = StateGraph(RAGGraphState)
     graph.add_node("retrieve", retrieve_node)
@@ -454,6 +493,9 @@ def run_rag_workflow(
     max_search_attempts: int = 2,
     top_k: int = 3,
     min_score: float = 0.55,
+    on_phase_update: Callable[[str], None] | None = None,
+    on_active_paths: Callable[[set[str], set[str]], None] | None = None,
+    on_step_update: Callable[[str, int], None] | None = None,
 ) -> RAGGraphState:
     """Uruchamia graf LangGraph dla pojedynczego pytania i zapisuje ślad JSONL."""
     if trace_path is not None:
@@ -467,6 +509,9 @@ def run_rag_workflow(
         client=client,
         vault_dir=vault_dir,
         trace_path=trace_path,
+        on_phase_update=on_phase_update,
+        on_active_paths=on_active_paths,
+        on_step_update=on_step_update,
     )
     final_state: RAGGraphState = app.invoke(
         {

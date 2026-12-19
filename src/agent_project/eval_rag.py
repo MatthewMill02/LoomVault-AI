@@ -12,7 +12,7 @@ DEFAULT_EVAL_PATH = Path("data/eval/etap3_questions.json")
 
 
 def evaluate_stage3(
-    vault_dir: Path = Path("data/vault"),
+    vault_dir: Path = Path("data/vaults"),
     eval_path: Path = DEFAULT_EVAL_PATH,
     embedder: Embedder | None = None,
     client: ModelClient | None = None,
@@ -53,7 +53,7 @@ def evaluate_stage3(
         if answerable:
             answerable_count += 1
             for rank, src in enumerate(ranked_sources, start=1):
-                if src in expected_sources:
+                if src in expected_sources or Path(src).name in expected_sources:
                     hit = True
                     rr = 1.0 / rank
                     break

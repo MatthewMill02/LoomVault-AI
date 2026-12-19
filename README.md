@@ -42,12 +42,14 @@
 
 ## Roadmap
 
-- [x] Core agent loop with bounded execution steps.
-- [x] Read-only vault inspection tools (`list_vault_notes`, `read_vault_note`).
-- [ ] Automated note creation and section patching with wikilink generation.
-- [ ] Model Context Protocol (MCP) tool integration.
-- [ ] Multimodal parsing (VLM) for screenshots, lecture slides, and Mermaid diagram generation.
-- [ ] Semantic vector search and graph-based retrieval across large vaults.
+- [x] Core agent loop with bounded execution steps (max 12) and full JSONL tracing (`model`, `provider`, tokens, cost, latency).
+- [x] Read-only vault inspection tools (`list_vault_notes`, `read_vault_note`, `search_vault_notes`) with `is_relative_to` path sandboxing.
+- [x] Reversible write tools (`create_vault_note`, `append_vault_section`) with state checks (`already_exists`, `not_found`).
+- [x] Sensitive tool (`delete_vault_note`) gated by real application-side confirmation (CLI prompt / PySide6 dialog).
+- [x] Local Model Context Protocol (MCP) server (`src/agent_project/mcp_server.py`) reusing the shared tool layer.
+- [x] Interactive PySide6 Workbench v2 UI with provider selection (Mock, OpenRouter, local `.gguf`, Ollama / LM Studio) and trace history browser.
+- [ ] Evidence-grounded RAG (`FastEmbed` + `.cache/`) and `LangGraph` execution graph.
+- [ ] Multimodal parsing (VLM), Pydantic action planning, cost limit, and fixed evaluation suite.
 
 ---
 
@@ -74,10 +76,45 @@ MODEL_NAME=google/gemma-4-26b-a4b-it
 OPENROUTER_API_KEY=your_api_key_here
 ```
 
-### Running Tests
+### Running the Workbench (GUI & CLI)
+
+#### 1. Interactive Desktop GUI (PySide6)
+Launch the graphical workbench to test the agent, browse notes, monitor reasoning steps and trace logs in real-time:
+
+```bash
+uv run python -m agent_project.main --ui
+```
+
+#### 2. Running Predefined Checkpoint Scenarios (CLI)
+Run deterministic course validation runs (representative traces saved in `evidence/`):
+
+```bash
+# Stage 1: success & controlled failure (step limit)
+uv run --no-sync python -m agent_project.main --scenario success
+uv run --no-sync python -m agent_project.main --scenario failure
+
+# Stage 2: multi-tool adaptation (already_exists -> append) & blocked sensitive action
+uv run --no-sync python -m agent_project.main --scenario tools-adapt
+uv run --no-sync python -m agent_project.main --scenario sensitive-blocked
+
+# Live run with OpenRouter (model selectable via --model)
+uv run --no-sync python -m agent_project.main --live --model openrouter/free --goal "List vault notes"
+```
+
+#### 3. Running the Local MCP Server
+Expose the shared vault tools over Model Context Protocol (`stdio`):
+
+```bash
+uv run --no-sync python -m agent_project.mcp_server
+```
+
+See the tool permission and trust-boundary diagram in [docs/etap2_tool_control_diagram.md](docs/etap2_tool_control_diagram.md).
+
+### Running Tests & Linting
 
 Automated tests run against mock clients to ensure zero external API usage during test runs:
 
 ```bash
-uv run pytest
+uv run --no-sync pytest
+uv run --no-sync ruff check .
 ```

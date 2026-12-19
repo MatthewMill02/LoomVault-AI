@@ -1,0 +1,6 @@
+Notatki z dzisiejszego seminarium:
+Omawiano systemy autonomiczne oparte na pętli decyzyjnej ReAct.
+Podkreślono, że nowoczesny agent AI wymaga deterministycznych narzędzi (tools), które pozwalają mu badać środowisko zamiast polegać na samych halucynacjach.
+Wspomniano również o konieczności śledzenia kosztów i tokenów w architekturze agentowej.
+Pytanie: Czy połączyć te obserwacje z istniejącą notatką o architekturze agentowej czy utworzyć nowy wpis?
+

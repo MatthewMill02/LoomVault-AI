@@ -13,3 +13,9 @@ traces/*
 !traces/.gitkeep
 .cache/
 *.code-workspace
+analiza
+models/*
+!models/.gitkeep
+*.gguf
+*.bin
+*.safetensors

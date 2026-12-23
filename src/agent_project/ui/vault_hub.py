@@ -21,6 +21,7 @@ from PySide6.QtWidgets import (
 
 from agent_project.tools import ALLOWED_NOTE_EXTENSIONS, list_vault_bases
 from agent_project.ui.helpers import format_size
+from agent_project.ui.icon_utils import icon_size, svg_icon, svg_pixmap
 from agent_project.ui.vault_tree import NoteEditorDialog
 
 
@@ -44,7 +45,7 @@ class BaseCard(QFrame):
         self.setStyleSheet(
             "BaseCard { background-color: #161a24; border: 1px solid #283042; "
             "border-radius: 10px; } "
-            "BaseCard:hover { background-color: #1b2130; border-color: #4f6d99; }"
+            "BaseCard:hover { background-color: #1b2130; border-color: #00e65c; }"
         )
 
         layout = QVBoxLayout(self)
@@ -89,6 +90,7 @@ class _ActionButton(QPushButton):
         title: str,
         subtitle: str,
         *,
+        icon_name: str = "file-plus",
         danger: bool = False,
         parent: QWidget | None = None,
     ) -> None:
@@ -96,18 +98,28 @@ class _ActionButton(QPushButton):
         self.setCursor(Qt.CursorShape.PointingHandCursor)
         self.setMinimumHeight(64)
         border = "#61343a" if danger else "#2a3346"
-        hover_border = "#8a4850" if danger else "#4f6d99"
+        hover_border = "#8a4850" if danger else "#00e65c"
         bg = "#1e1619" if danger else "#161a24"
         hover_bg = "#281c20" if danger else "#1c2231"
         title_color = "#f0b6bc" if danger else "#eef1f7"
+        ico_color = "#f0b6bc" if danger else "#00e65c"
         self.setStyleSheet(
             f"QPushButton {{ background-color: {bg}; border: 1px solid {border}; "
             f"border-radius: 8px; text-align: left; padding: 10px 14px; }} "
             f"QPushButton:hover {{ background-color: {hover_bg}; border-color: {hover_border}; }}"
         )
 
-        layout = QVBoxLayout(self)
-        layout.setContentsMargins(12, 8, 12, 8)
+        outer = QHBoxLayout(self)
+        outer.setContentsMargins(12, 8, 12, 8)
+        outer.setSpacing(10)
+
+        ico_lbl = QLabel()
+        ico_lbl.setPixmap(svg_pixmap(icon_name, ico_color, 18))
+        ico_lbl.setAttribute(Qt.WidgetAttribute.WA_TransparentForMouseEvents)
+        outer.addWidget(ico_lbl, alignment=Qt.AlignmentFlag.AlignTop)
+
+        layout = QVBoxLayout()
+        layout.setContentsMargins(0, 0, 0, 0)
         layout.setSpacing(2)
 
         t_lbl = QLabel(title)
@@ -120,6 +132,7 @@ class _ActionButton(QPushButton):
         s_lbl.setStyleSheet("font-size: 11px; color: #8c96ad;")
         s_lbl.setAttribute(Qt.WidgetAttribute.WA_TransparentForMouseEvents)
         layout.addWidget(s_lbl)
+        outer.addLayout(layout, stretch=1)
 
 
 class VaultHubPanel(QWidget):
@@ -172,21 +185,27 @@ class VaultHubPanel(QWidget):
         header.addLayout(title_box, stretch=1)
 
         undo_btn = QPushButton("Cofnij")
+        undo_btn.setIcon(svg_icon("undo-2", "#dbe0ee", 14))
+        undo_btn.setIconSize(icon_size(14))
         undo_btn.setProperty("class", "secondary")
         undo_btn.setToolTip("Cofa ostatnią odwracalną zmianę w bazie (Undo/Diff)")
         undo_btn.clicked.connect(self.undo_requested.emit)
         header.addWidget(undo_btn)
 
         refresh_btn = QPushButton("Odśwież")
+        refresh_btn.setIcon(svg_icon("refresh-cw", "#dbe0ee", 14))
+        refresh_btn.setIconSize(icon_size(14))
         refresh_btn.setProperty("class", "secondary")
         refresh_btn.clicked.connect(self.refresh)
         header.addWidget(refresh_btn)
 
-        new_btn = QPushButton("+ Nowa baza")
+        new_btn = QPushButton("Nowa baza")
+        new_btn.setIcon(svg_icon("folder-plus", "#04140a", 15))
+        new_btn.setIconSize(icon_size(15))
         new_btn.setStyleSheet(
-            "QPushButton { background-color: #2c4c73; color: #f0f4fa; "
-            "border: 1px solid #456e9e; border-radius: 7px; padding: 8px 14px; font-weight: 600; } "
-            "QPushButton:hover { background-color: #365c8a; }"
+            "QPushButton { background-color: #00d957; color: #04140a; "
+            "border: 1px solid #39ff88; border-radius: 7px; padding: 8px 14px; font-weight: 600; } "
+            "QPushButton:hover { background-color: #00e65c; }"
         )
         new_btn.setCursor(Qt.CursorShape.PointingHandCursor)
         new_btn.clicked.connect(self.new_base_requested.emit)
@@ -206,7 +225,7 @@ class VaultHubPanel(QWidget):
         layout.addWidget(scroll, stretch=1)
 
         self.empty_label = QLabel(
-            "Brak baz wiedzy w wybranym katalogu. Kliknij '+ Nowa baza', aby rozpocząć."
+            "Brak baz wiedzy w wybranym katalogu. Kliknij 'Nowa baza', aby rozpocząć."
         )
         self.empty_label.setWordWrap(True)
         self.empty_label.setAlignment(Qt.AlignmentFlag.AlignCenter)
@@ -223,13 +242,17 @@ class VaultHubPanel(QWidget):
 
         top = QHBoxLayout()
         top.setSpacing(10)
-        back_btn = QPushButton("<- Wszystkie bazy")
+        back_btn = QPushButton("Wszystkie bazy")
+        back_btn.setIcon(svg_icon("arrow-left", "#dbe0ee", 14))
+        back_btn.setIconSize(icon_size(14))
         back_btn.setProperty("class", "secondary")
         back_btn.clicked.connect(self.show_overview)
         top.addWidget(back_btn)
         top.addStretch()
 
         undo_btn = QPushButton("Cofnij ostatnią zmianę")
+        undo_btn.setIcon(svg_icon("undo-2", "#dbe0ee", 14))
+        undo_btn.setIconSize(icon_size(14))
         undo_btn.setProperty("class", "secondary")
         undo_btn.clicked.connect(self.undo_requested.emit)
         top.addWidget(undo_btn)
@@ -250,35 +273,40 @@ class VaultHubPanel(QWidget):
                 "add",
                 "Dodaj informacje",
                 "Przeciągnij pliki (.pdf, .docx, .csv, .xlsx, .pptx, .txt, obrazy) do bazy",
+                "file-plus",
                 False,
             ),
             (
                 "extract",
                 "Wyciągnij informacje",
                 "Wyszukaj odpowiedzi i cytowania wyłącznie w tej bazie (RAG)",
+                "search",
                 False,
             ),
             (
                 "analyze",
                 "Analiza",
                 "Sprawdź powiązania, martwe linki, tagi, luki i wnioski z bazy",
+                "flask-conical",
                 False,
             ),
             (
                 "summarize",
                 "Podsumowanie",
                 "Utwórz zwięzłe podsumowanie notatek i wskazanych plików",
+                "scroll-text",
                 False,
             ),
             (
                 "delete",
                 "Usuń informacje",
                 "Wybierz notatki do usunięcia (z potwierdzeniem i kopią Undo)",
+                "trash-2",
                 True,
             ),
         ]
-        for idx, (key, title, desc, danger) in enumerate(actions):
-            btn = _ActionButton(title, desc, danger=danger)
+        for idx, (key, title, desc, icon_name, danger) in enumerate(actions):
+            btn = _ActionButton(title, desc, icon_name=icon_name, danger=danger)
             btn.clicked.connect(
                 lambda _c, k=key: self.action_requested.emit(self.selected_base, k)
             )

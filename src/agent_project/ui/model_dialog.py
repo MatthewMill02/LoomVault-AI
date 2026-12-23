@@ -162,12 +162,12 @@ class ModelManagerDialog(QDialog):
 
         self.tabs.addTab(
             self._build_openrouter_tab(),
-            svg_icon("cloud", "#7dd3fc", 15),
+            svg_icon("cloud", "#22ff7a", 15),
             "OpenRouter (Chmura)",
         )
         self.tabs.addTab(
             self._build_local_gguf_tab(),
-            svg_icon("hard-drive", "#6ee7b7", 15),
+            svg_icon("hard-drive", "#39ff88", 15),
             "Lokalne modele (.gguf)",
         )
         if 0 <= self._initial_tab < self.tabs.count():
@@ -181,7 +181,7 @@ class ModelManagerDialog(QDialog):
         layout.setSpacing(10)
 
         has_key, status_msg = get_openrouter_key_status()
-        status_color = "#10b981" if has_key else "#ef4444"
+        status_color = "#00c853" if has_key else "#ef4444"
         key_label = QLabel(
             f"<b>Status klucza OpenRouter (.env):</b> "
             f"<span style='color:{status_color};'>{status_msg}</span>"
@@ -256,7 +256,7 @@ class ModelManagerDialog(QDialog):
             tools_tag = " [tools]" if item.get("supports_tools") else ""
             widget_item = QListWidgetItem(f"{model_id} — {name}{tools_tag}")
             if item.get("is_free"):
-                widget_item.setIcon(svg_icon("badge-check", "#34d399", 15))
+                widget_item.setIcon(svg_icon("badge-check", "#00e65c", 15))
             else:
                 widget_item.setIcon(svg_icon("credit-card", "#fbbf24", 15))
             widget_item.setData(Qt.ItemDataRole.UserRole, model_id)

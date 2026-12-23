@@ -34,9 +34,9 @@ def _format_size(num_bytes: int) -> str:
 def _file_icon(path: Path, size: int = 14):
     ext = path.suffix.lower()
     if is_image_file(path):
-        return svg_icon("eye", "#6ee7b7", size)
+        return svg_icon("eye", "#39ff88", size)
     if ext in {".pdf", ".docx"}:
-        return svg_icon("book-open", "#7dd3fc", size)
+        return svg_icon("book-open", "#22ff7a", size)
     return svg_icon("scroll-text", "#9ea6ba", size)
 
 
@@ -70,7 +70,7 @@ class AddNotesToBaseDialog(QDialog):
         header = QHBoxLayout()
         header.setSpacing(8)
         ico = QLabel()
-        ico.setPixmap(svg_icon("folder", "#a78bfa", 20).pixmap(20, 20))
+        ico.setPixmap(svg_icon("folder", "#00e65c", 20).pixmap(20, 20))
         header.addWidget(ico)
         title = QLabel(f"Dodaj notatki do bazy: {base_name}")
         title.setStyleSheet("font-size: 15px; font-weight: 700; color: #f4f5f9;")
@@ -125,7 +125,7 @@ class AddNotesToBaseDialog(QDialog):
         dev_header.addStretch()
 
         self.pick_device_btn = QPushButton("Wybierz z urządzenia...")
-        self.pick_device_btn.setIcon(svg_icon("download", "#7dd3fc", 14))
+        self.pick_device_btn.setIcon(svg_icon("download", "#22ff7a", 14))
         self.pick_device_btn.setIconSize(icon_size(14))
         self.pick_device_btn.setProperty("class", "secondary")
         self.pick_device_btn.clicked.connect(self._pick_external_files)

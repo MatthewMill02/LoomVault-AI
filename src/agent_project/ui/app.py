@@ -280,7 +280,7 @@ class MainWindow(QMainWindow):
         brand_row = QHBoxLayout()
         brand_row.setSpacing(8)
         brand_icon = QLabel()
-        brand_icon.setPixmap(svg_icon("book-open", "#7e9ec7", 18).pixmap(18, 18))
+        brand_icon.setPixmap(svg_icon("book-open", "#00e65c", 18).pixmap(18, 18))
         brand_row.addWidget(brand_icon)
 
         brand = QLabel("LoomVault AI")
@@ -299,9 +299,9 @@ class MainWindow(QMainWindow):
         self.nav_group = QButtonGroup(self)
         self.nav_group.setExclusive(True)
         nav_items = [
-            ("folder", "#9fb8d9", "Bazy wiedzy"),
-            ("scroll-text", "#b8c4d9", "Analiza i cache"),
-            ("plug", "#7dd3fc", "Serwer MCP"),
+            ("folder", "#39ff88", "Bazy wiedzy"),
+            ("scroll-text", "#5cff9d", "Analiza i cache"),
+            ("plug", "#22ff7a", "Serwer MCP"),
             ("settings", "#b4bad0", "Silnik i Ustawienia"),
         ]
         self.nav_buttons: list[QPushButton] = []
@@ -373,7 +373,7 @@ class MainWindow(QMainWindow):
 
         self.active_base_pill = QLabel("Wszystkie bazy")
         self.active_base_pill.setStyleSheet(
-            _badge_style("#c6d4e6", "#1a2230", "#33435c")
+            _badge_style("#7affa9", "#0d2216", "#00993e")
         )
         self.active_base_pill.setSizePolicy(
             QSizePolicy.Policy.Maximum, QSizePolicy.Policy.Fixed
@@ -382,7 +382,7 @@ class MainWindow(QMainWindow):
 
         self.active_mode_pill = QLabel("Tryb: Agent (Auto)")
         self.active_mode_pill.setStyleSheet(
-            _badge_style("#b7c8e0", "#1c2432", "#35445c")
+            _badge_style("#5cff9d", "#0d2417", "#00a846")
         )
         self.active_mode_pill.setSizePolicy(
             QSizePolicy.Policy.Maximum, QSizePolicy.Policy.Fixed
@@ -391,7 +391,7 @@ class MainWindow(QMainWindow):
         chat_header.addStretch()
 
         self.status_pill = QLabel("Gotowy")
-        self.status_pill.setStyleSheet(_badge_style("#34d399", "#132a24", "#1f5948"))
+        self.status_pill.setStyleSheet(_badge_style("#00e65c", "#132a24", "#1f5948"))
         self.status_pill.setSizePolicy(
             QSizePolicy.Policy.Maximum, QSizePolicy.Policy.Fixed
         )
@@ -421,7 +421,7 @@ class MainWindow(QMainWindow):
         self.chat_progress.setStyleSheet(
             "QProgressBar { background-color: #0f1219; border: 1px solid #262e40; "
             "border-radius: 3px; } "
-            "QProgressBar::chunk { background-color: #4f7cac; border-radius: 3px; }"
+            "QProgressBar::chunk { background-color: #00e65c; border-radius: 3px; }"
         )
         status_row.addWidget(self.chat_progress)
         chat_layout.addLayout(status_row)
@@ -444,7 +444,7 @@ class MainWindow(QMainWindow):
         chips_row_1 = QHBoxLayout()
         chips_row_1.setSpacing(6)
         self.scenario_success_btn = self._make_chip(
-            "Sukces (Mock)", "play", "#34d399", self._run_predefined_success
+            "Sukces (Mock)", "play", "#00e65c", self._run_predefined_success
         )
         self.scenario_fail_btn = self._make_chip(
             "Porażka (Mock)",
@@ -454,7 +454,7 @@ class MainWindow(QMainWindow):
             danger=True,
         )
         self.scenario_adapt_btn = self._make_chip(
-            "Adaptacja (Etap 2)", "wrench", "#7dd3fc", self._run_tools_adapt_demo
+            "Adaptacja (Etap 2)", "wrench", "#22ff7a", self._run_tools_adapt_demo
         )
         self.scenario_sensitive_btn = self._make_chip(
             "Usuń (zgoda)", "shield", "#fca5a5", self._run_sensitive_demo, danger=True
@@ -472,13 +472,13 @@ class MainWindow(QMainWindow):
         chips_row_2 = QHBoxLayout()
         chips_row_2.setSpacing(6)
         self.scenario_rag_cite_btn = self._make_chip(
-            "RAG: Cytowania", "book-open", "#7dd3fc", self._run_rag_cited_demo
+            "RAG: Cytowania", "book-open", "#22ff7a", self._run_rag_cited_demo
         )
         self.scenario_rag_abstain_btn = self._make_chip(
             "RAG: Abstain", "help-circle", "#fcd34d", self._run_rag_abstain_demo
         )
         self.scenario_vlm_ok_btn = self._make_chip(
-            "VLM: Slajd MCP", "eye", "#6ee7b7", self._run_vlm_slide_demo
+            "VLM: Slajd MCP", "eye", "#39ff88", self._run_vlm_slide_demo
         )
         self.scenario_vlm_inj_btn = self._make_chip(
             "VLM: Injection",
@@ -533,7 +533,7 @@ class MainWindow(QMainWindow):
                 MODE_AGENT,
                 "Agent",
                 "folder",
-                "#b7c8e0",
+                "#5cff9d",
                 "Tryb uniwersalny: automatycznie wybiera Tworzenie, RAG lub VLM",
             ),
             (
@@ -547,14 +547,14 @@ class MainWindow(QMainWindow):
                 MODE_RAG,
                 "RAG",
                 "book-open",
-                "#7dd3fc",
+                "#22ff7a",
                 "Graf stanów LangGraph + FastEmbed z cytowaniami i odmową (Abstain)",
             ),
             (
                 MODE_VLM,
                 "VLM",
                 "eye",
-                "#6ee7b7",
+                "#39ff88",
                 "Multimodalna analiza obrazu/slajdu z barierami bezpieczeństwa",
             ),
         ):
@@ -582,7 +582,7 @@ class MainWindow(QMainWindow):
         mode_row.addWidget(self.rag_base_filter)
 
         self.toggle_scenarios_btn = QPushButton("Demo")
-        self.toggle_scenarios_btn.setIcon(svg_icon("flask-conical", "#b7c8e0", 13))
+        self.toggle_scenarios_btn.setIcon(svg_icon("flask-conical", "#5cff9d", 13))
         self.toggle_scenarios_btn.setIconSize(icon_size(13))
         self.toggle_scenarios_btn.setProperty("class", "modeBtn")
         self.toggle_scenarios_btn.setCheckable(True)
@@ -593,7 +593,7 @@ class MainWindow(QMainWindow):
         mode_row.addWidget(self.toggle_scenarios_btn)
 
         self.attach_img_btn = QPushButton("Załącz")
-        self.attach_img_btn.setIcon(svg_icon("scroll-text", "#9ec5fe", 13))
+        self.attach_img_btn.setIcon(svg_icon("scroll-text", "#39ff88", 13))
         self.attach_img_btn.setIconSize(icon_size(13))
         self.attach_img_btn.setProperty("class", "chip")
         self.attach_img_btn.setToolTip(
@@ -621,7 +621,7 @@ class MainWindow(QMainWindow):
         input_row.addWidget(self.goal_input, stretch=1)
 
         self.send_btn = QPushButton("Wyślij")
-        self.send_btn.setIcon(svg_icon("send", "#ffffff", 15))
+        self.send_btn.setIcon(svg_icon("send", "#04140a", 15))
         self.send_btn.setIconSize(icon_size(15))
         self.send_btn.setMinimumHeight(40)
         self.send_btn.setMinimumWidth(124)
@@ -635,7 +635,7 @@ class MainWindow(QMainWindow):
         engine_row.setSpacing(8)
         self.sidebar_mode_badge = QLabel("LOCAL GGUF")
         self.sidebar_mode_badge.setStyleSheet(
-            _badge_style("#6ee7b7", "#142c24", "#245c49")
+            _badge_style("#39ff88", "#142c24", "#245c49")
         )
         self.sidebar_mode_badge.setSizePolicy(
             QSizePolicy.Policy.Maximum, QSizePolicy.Policy.Fixed
@@ -709,10 +709,10 @@ class MainWindow(QMainWindow):
         if btn is not None:
             btn.setChecked(True)
         labels = {
-            MODE_AGENT: ("Tryb: Agent (Auto)", "#c4b5fd", "#272047", "#5b44a6"),
+            MODE_AGENT: ("Tryb: Agent (Auto)", "#39ff88", "#0c2617", "#00cc55"),
             MODE_CREATE: ("Tryb: Tworzenie", "#fcd34d", "#332813", "#6b501e"),
-            MODE_RAG: ("Tryb: RAG (LangGraph)", "#7dd3fc", "#152b3b", "#2a5d7c"),
-            MODE_VLM: ("Tryb: VLM (Obraz)", "#6ee7b7", "#142c24", "#245c49"),
+            MODE_RAG: ("Tryb: RAG (LangGraph)", "#22ff7a", "#0c2416", "#00b84c"),
+            MODE_VLM: ("Tryb: VLM (Obraz)", "#39ff88", "#142c24", "#245c49"),
         }
         txt, fg, bg, border = labels.get(mode, labels[MODE_AGENT])
         self.active_mode_pill.setText(txt)
@@ -814,7 +814,7 @@ class MainWindow(QMainWindow):
             else f"  ({size_bytes} B)"
         )
         self.attachment_thumb.setPixmap(
-            svg_icon("scroll-text", "#9ec5fe", 22).pixmap(22, 22)
+            svg_icon("scroll-text", "#39ff88", 22).pixmap(22, 22)
         )
         self.attachment_label.setText(f"Załączony plik: {path.name}{size_hint}")
         self.attachment_label.setToolTip(str(path))
@@ -903,14 +903,14 @@ class MainWindow(QMainWindow):
         m_header = QHBoxLayout()
         m_header.setSpacing(8)
         m_ico = QLabel()
-        m_ico.setPixmap(svg_icon("sparkles", "#c4b5fd", 16).pixmap(16, 16))
+        m_ico.setPixmap(svg_icon("sparkles", "#39ff88", 16).pixmap(16, 16))
         m_header.addWidget(m_ico)
         m_title = QLabel("Gotowe modele")
         m_title.setProperty("class", "sectionTitle")
         m_header.addWidget(m_title, 1)
 
-        self.add_model_btn = QPushButton("+ Dodaj nowy model...")
-        self.add_model_btn.setIcon(svg_icon("sparkles", "#ffffff", 14))
+        self.add_model_btn = QPushButton("Dodaj nowy model...")
+        self.add_model_btn.setIcon(svg_icon("plus", "#04140a", 14))
         self.add_model_btn.setIconSize(icon_size(14))
         self.add_model_btn.setCursor(Qt.CursorShape.PointingHandCursor)
         self.add_model_btn.clicked.connect(self._open_add_model_dialog)
@@ -1603,7 +1603,7 @@ class MainWindow(QMainWindow):
         subtitle: str,
         checked: bool = False,
         icon_name: str | None = None,
-        icon_color: str = "#c4b5fd",
+        icon_color: str = "#39ff88",
     ) -> tuple[QFrame, QVBoxLayout]:
         card = QFrame()
         card.setProperty("class", "providerCard")
@@ -1698,7 +1698,7 @@ class MainWindow(QMainWindow):
                         model_id,
                         f"Gemini  •  {model_id}",
                         "sparkles",
-                        "#93c5fd",
+                        "#39ff88",
                     )
                 )
             else:
@@ -1708,7 +1708,7 @@ class MainWindow(QMainWindow):
                         model_id,
                         f"OpenRouter  •  {model_id}",
                         "cloud",
-                        "#7dd3fc",
+                        "#22ff7a",
                     )
                 )
         for model_file in get_available_local_models(self.models_dir):
@@ -1719,7 +1719,7 @@ class MainWindow(QMainWindow):
                     str(model_file),
                     f"GGUF  •  {model_file.name}  ({size_str})",
                     "hard-drive",
-                    "#6ee7b7",
+                    "#39ff88",
                 )
             )
         if self._server_model:
@@ -1753,7 +1753,7 @@ class MainWindow(QMainWindow):
 
             ico = svg_icon(
                 "circle-check" if is_active else ico_name,
-                "#34d399" if is_active else ico_color,
+                "#00e65c" if is_active else ico_color,
                 15,
             )
             item = QListWidgetItem(ico, label)
@@ -1884,7 +1884,7 @@ class MainWindow(QMainWindow):
             has_key = get_gemini_key_status()[0]
         else:
             has_key = get_openrouter_key_status()[0] or get_gemini_key_status()[0]
-        color = "#34d399" if has_key else "#f87171"
+        color = "#00e65c" if has_key else "#f87171"
         self.sidebar_key_label.setText(
             "Klucz API: gotowy" if has_key else "Klucz API: brak"
         )
@@ -1897,16 +1897,16 @@ class MainWindow(QMainWindow):
             return
         key = self._selected_provider_key()
         if key == "mock":
-            badge, fg, bg, border = "MOCK", "#c4b5fd", "#272047", "#5b44a6"
+            badge, fg, bg, border = "MOCK", "#39ff88", "#0c2617", "#00cc55"
             model_text = "Deterministyczny Test"
         elif key == "openrouter":
-            badge, fg, bg, border = "OPENROUTER", "#7dd3fc", "#152b3b", "#2a5d7c"
+            badge, fg, bg, border = "OPENROUTER", "#22ff7a", "#0c2416", "#00b84c"
             model_text = self._active_cloud_model or get_configured_openrouter_model()
         elif key == "gemini":
-            badge, fg, bg, border = "GEMINI", "#93c5fd", "#15263f", "#2f5d9c"
+            badge, fg, bg, border = "GEMINI", "#39ff88", "#0c2216", "#00c853"
             model_text = self._active_cloud_model or get_configured_gemini_model()
         elif key == "gguf":
-            badge, fg, bg, border = "LOCAL GGUF", "#6ee7b7", "#142c24", "#245c49"
+            badge, fg, bg, border = "LOCAL GGUF", "#39ff88", "#142c24", "#245c49"
             model_text = (
                 Path(self._active_gguf_path).name
                 if self._active_gguf_path
@@ -1926,7 +1926,7 @@ class MainWindow(QMainWindow):
             if key == "mock":
                 self.sidebar_mode_badge.setText("RAG OFFLINE")
                 self.sidebar_mode_badge.setStyleSheet(
-                    _badge_style("#7dd3fc", "#152b3b", "#2a5d7c")
+                    _badge_style("#22ff7a", "#0c2416", "#00b84c")
                 )
                 self.sidebar_model_label.setText("FastEmbed (bge-small-en-v1.5)")
                 self.sidebar_model_label.setToolTip(
@@ -1936,7 +1936,7 @@ class MainWindow(QMainWindow):
                 if hasattr(self, "sidebar_key_label"):
                     self.sidebar_key_label.setText("Extractive • bez LLM (lokalnie)")
                     self.sidebar_key_label.setStyleSheet(
-                        "font-size: 11px; color: #34d399; font-weight: 600;"
+                        "font-size: 11px; color: #00e65c; font-weight: 600;"
                     )
             else:
                 self.sidebar_mode_badge.setText(f"RAG + {badge}")
@@ -1969,7 +1969,7 @@ class MainWindow(QMainWindow):
                 font-size: 12.5px;
             }
             QMenu::item:selected {
-                background-color: #312659;
+                background-color: #00993e;
                 color: #ffffff;
             }
             QMenu::separator {
@@ -1985,7 +1985,7 @@ class MainWindow(QMainWindow):
         def _mark(ico: str, color: str, is_active: bool):
             return svg_icon(
                 "circle-check" if is_active else ico,
-                "#34d399" if is_active else color,
+                "#00e65c" if is_active else color,
                 14,
             )
 
@@ -1993,14 +1993,14 @@ class MainWindow(QMainWindow):
         has_gem, _ = get_gemini_key_status()
         if has_gem:
             gem_menu = menu.addMenu(
-                _mark("sparkles", "#93c5fd", active_key == "gemini"),
+                _mark("sparkles", "#39ff88", active_key == "gemini"),
                 "Google Gemini (API)",
             )
             gem_menu.setStyleSheet(menu.styleSheet())
             for model_id in self._gemini_models:
                 is_cur = active_key == "gemini" and self._active_cloud_model == model_id
                 act = gem_menu.addAction(
-                    _mark("sparkles", "#93c5fd", is_cur),
+                    _mark("sparkles", "#39ff88", is_cur),
                     model_id,
                 )
                 act.triggered.connect(
@@ -2011,7 +2011,7 @@ class MainWindow(QMainWindow):
         has_or, _ = get_openrouter_key_status()
         if has_or:
             or_menu = menu.addMenu(
-                _mark("cloud", "#7dd3fc", active_key == "openrouter"),
+                _mark("cloud", "#22ff7a", active_key == "openrouter"),
                 "OpenRouter (Chmura)",
             )
             or_menu.setStyleSheet(menu.styleSheet())
@@ -2020,7 +2020,7 @@ class MainWindow(QMainWindow):
                     active_key == "openrouter" and self._active_cloud_model == model_id
                 )
                 act = or_menu.addAction(
-                    _mark("cloud", "#7dd3fc", is_cur),
+                    _mark("cloud", "#22ff7a", is_cur),
                     model_id,
                 )
                 act.triggered.connect(
@@ -2033,7 +2033,7 @@ class MainWindow(QMainWindow):
         gguf_models = get_available_local_models(self.models_dir)
         if gguf_models:
             gguf_menu = menu.addMenu(
-                _mark("hard-drive", "#6ee7b7", active_key == "gguf"),
+                _mark("hard-drive", "#39ff88", active_key == "gguf"),
                 "Lokalny plik (.gguf)",
             )
             gguf_menu.setStyleSheet(menu.styleSheet())
@@ -2041,7 +2041,7 @@ class MainWindow(QMainWindow):
                 p_str = str(path)
                 is_cur = active_key == "gguf" and self._active_gguf_path == p_str
                 act = gguf_menu.addAction(
-                    _mark("hard-drive", "#6ee7b7", is_cur),
+                    _mark("hard-drive", "#39ff88", is_cur),
                     f"{path.name} ({_format_size(path.stat().st_size)})",
                 )
                 act.triggered.connect(
@@ -2207,10 +2207,10 @@ class MainWindow(QMainWindow):
 
     def _set_status(self, text: str, tone: str = "ready") -> None:
         palette = {
-            "ready": ("#34d399", "#132a24", "#1f5948"),
-            "loading": ("#7dd3fc", "#152b3b", "#2a5d7c"),
+            "ready": ("#00e65c", "#132a24", "#1f5948"),
+            "loading": ("#22ff7a", "#0c2416", "#00b84c"),
             "working": ("#fcd34d", "#332813", "#6b501e"),
-            "success": ("#34d399", "#132a24", "#1f5948"),
+            "success": ("#00e65c", "#132a24", "#1f5948"),
             "failure": ("#fca5a5", "#2d191e", "#6b2d3c"),
         }
         fg, bg, border = palette.get(tone, palette["ready"])
@@ -2236,7 +2236,7 @@ class MainWindow(QMainWindow):
 
         if not enabled:
             self.send_btn.setText("Agent pracuje...")
-            self.send_btn.setIcon(svg_icon("loader", "#ffffff", 15))
+            self.send_btn.setIcon(svg_icon("loader", "#04140a", 15))
             self._pulse_phase = 0.0
             self.live_progress.setRange(0, 0)
             self.chat_progress.setRange(0, 0)
@@ -2244,7 +2244,7 @@ class MainWindow(QMainWindow):
         else:
             self._pulse_timer.stop()
             self.send_btn.setText("Wyślij")
-            self.send_btn.setIcon(svg_icon("send", "#ffffff", 15))
+            self.send_btn.setIcon(svg_icon("send", "#04140a", 15))
             self.send_btn.setStyleSheet("")
             self.live_progress.setRange(0, 100)
             self.live_progress.setValue(100)
@@ -2254,14 +2254,14 @@ class MainWindow(QMainWindow):
     def _tick_pulse_animation(self) -> None:
         self._pulse_phase += 0.25
         t = (math.sin(self._pulse_phase) + 1.0) / 2.0
-        btn_bg = _lerp_hex((124, 92, 255), (217, 119, 6), t)
-        btn_border = _lerp_hex((167, 139, 250), (251, 191, 36), t)
+        btn_bg = _lerp_hex((0, 217, 87), (217, 119, 6), t)
+        btn_border = _lerp_hex((57, 255, 136), (251, 191, 36), t)
         self.send_btn.setStyleSheet(
             f"background-color: {btn_bg}; border: 1px solid {btn_border}; "
-            "color: #ffffff; border-radius: 7px; padding: 7px 14px; font-weight: 700;"
+            "color: #04140a; border-radius: 7px; padding: 7px 14px; font-weight: 700;"
         )
-        pill_bg = _lerp_hex((39, 32, 71), (59, 41, 14), t)
-        pill_fg = _lerp_hex((196, 181, 253), (252, 211, 77), t)
+        pill_bg = _lerp_hex((12, 38, 23), (59, 41, 14), t)
+        pill_fg = _lerp_hex((57, 255, 136), (252, 211, 77), t)
         self.status_pill.setStyleSheet(_badge_style(pill_fg, pill_bg, btn_border))
         if self._run_started_perf is not None:
             elapsed_ms = round((time.perf_counter() - self._run_started_perf) * 1000)
@@ -2419,7 +2419,7 @@ class MainWindow(QMainWindow):
                 else (MODE_VLM if has_image else self._active_mode)
             )
         speaker_prefix = (
-            f"Użytkownik (Agent → {ROUTE_LABELS.get(effective_mode, effective_mode)})"
+            f"Użytkownik (Agent / {ROUTE_LABELS.get(effective_mode, effective_mode)})"
             if is_universal
             else None
         )
@@ -2657,10 +2657,10 @@ class MainWindow(QMainWindow):
         self._last_trace_path = trace_path
         self.last_trace_label.setText("Ślad: trwa zapis...")
         self.trace_view.add_card_html(
-            f"<b style='color:#c4b5fd;'>START {html.escape(label)}</b><br>"
+            f"<b style='color:#39ff88;'>START {html.escape(label)}</b><br>"
             f"<span style='color:#e6e8f0;'>{html.escape(goal)}</span>",
-            bg_color="#1c1b26",
-            border_color="#493b78",
+            bg_color="#0d2116",
+            border_color="#00a846",
             auto_scroll=True,
         )
 
@@ -2816,12 +2816,12 @@ class MainWindow(QMainWindow):
             else ""
         )
 
-        block = f"<b style='color:#c4b5fd;'>KROK {step_record.step}</b>{meta_str}"
+        block = f"<b style='color:#39ff88;'>KROK {step_record.step}</b>{meta_str}"
         if step_record.thought:
             safe_thought = html.escape(step_record.thought).replace("\n", "<br>")
             block += f"<div style='margin-top:4px; color:#e6e8f0;'>{safe_thought}</div>"
-        tool_ico = svg_html_img("wrench", "#7dd3fc", 13)
-        eye_ico = svg_html_img("eye", "#6ee7b7", 13)
+        tool_ico = svg_html_img("wrench", "#22ff7a", 13)
+        eye_ico = svg_html_img("eye", "#39ff88", 13)
         for call in step_record.tool_calls:
             c_name = str(call.get("name", ""))
             c_args_html = format_json_inline(call.get("arguments", "{}"))
@@ -2841,7 +2841,7 @@ class MainWindow(QMainWindow):
                 obs_preview, known_notes=self._known_note_tokens()
             )
             self.trace_view.add_card_html(
-                f"<span style='color:#6ee7b7; font-size:11px; font-weight:700;'>"
+                f"<span style='color:#39ff88; font-size:11px; font-weight:700;'>"
                 f"{eye_ico} OBSERWACJA</span>{obs_html}",
                 bg_color="#14211d",
                 border_color="#235243",
@@ -2878,10 +2878,10 @@ class MainWindow(QMainWindow):
         self._streamed_steps_count = max(self._streamed_steps_count, step_count)
         self.kpi_steps.setText(str(step_count))
         self.trace_view.add_card_html(
-            f"<b style='color:#7dd3fc;'>#{step_count}</b> "
+            f"<b style='color:#22ff7a;'>#{step_count}</b> "
             f"<span style='color:#e6e8f0;'>{html.escape(step_text)}</span>",
-            bg_color="#14212c",
-            border_color="#26506b",
+            bg_color="#0c2015",
+            border_color="#00a846",
             auto_scroll=True,
         )
 
@@ -2900,7 +2900,7 @@ class MainWindow(QMainWindow):
             self.kpi_tokens.setText(str(total_tok))
             self.kpi_cost.setText(f"${total_cost:.5f}")
             self.trace_view.add_card_html(
-                f"<b style='color:#c4b5fd;'>VLM KROK {step}</b> "
+                f"<b style='color:#39ff88;'>VLM KROK {step}</b> "
                 f"<span style='color:#8b92a8; font-size:11px;'>({lat} ms • {total_tok} tok)</span>",
                 bg_color="#1a1b24",
                 border_color="#35384d",
@@ -2917,7 +2917,7 @@ class MainWindow(QMainWindow):
             )
         elif ev == "executed":
             self.trace_view.add_card_html(
-                f"<b style='color:#6ee7b7;'>WYKONANO</b> {code_pill(str(payload.get('action')))} "
+                f"<b style='color:#39ff88;'>WYKONANO</b> {code_pill(str(payload.get('action')))} "
                 f"{format_json_inline(payload.get('arguments', {}))}",
                 bg_color="#14211d",
                 border_color="#235243",
@@ -2957,8 +2957,8 @@ class MainWindow(QMainWindow):
             for s in steps_log:
                 self.trace_view.add_card_html(
                     f"<span style='color:#e6e8f0;'>{html.escape(str(s))}</span>",
-                    bg_color="#14212c",
-                    border_color="#26506b",
+                    bg_color="#0c2015",
+                    border_color="#00a846",
                     auto_scroll=True,
                 )
 
@@ -2997,7 +2997,7 @@ class MainWindow(QMainWindow):
                 )
             for ex in result.executed_actions:
                 self.trace_view.add_card_html(
-                    f"<b style='color:#6ee7b7;'>WYKONANO</b> {code_pill(str(ex.get('action')))} "
+                    f"<b style='color:#39ff88;'>WYKONANO</b> {code_pill(str(ex.get('action')))} "
                     f"{format_json_inline(ex.get('arguments', {}))}",
                     bg_color="#14211d",
                     border_color="#235243",

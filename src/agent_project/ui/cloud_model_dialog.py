@@ -86,7 +86,7 @@ class AddCloudModelDialog(QDialog):
         api_form.addRow("Klucz API:", self.api_key_input)
 
         self.catalog_btn = QPushButton("Przeglądaj katalog modeli OpenRouter...")
-        self.catalog_btn.setIcon(svg_icon("globe", "#7dd3fc", 14))
+        self.catalog_btn.setIcon(svg_icon("globe", "#22ff7a", 14))
         self.catalog_btn.setIconSize(icon_size(14))
         self.catalog_btn.setProperty("class", "secondary")
         self.catalog_btn.clicked.connect(self._request_openrouter_catalog)
@@ -107,7 +107,7 @@ class AddCloudModelDialog(QDialog):
         gguf_layout.addWidget(gguf_info)
 
         gguf_btn = QPushButton("Importuj / Pobierz plik .gguf...")
-        gguf_btn.setIcon(svg_icon("download", "#6ee7b7", 14))
+        gguf_btn.setIcon(svg_icon("download", "#39ff88", 14))
         gguf_btn.setIconSize(icon_size(14))
         gguf_btn.clicked.connect(self._request_gguf_manager)
         gguf_layout.addWidget(gguf_btn)
@@ -188,7 +188,7 @@ class AddCloudModelDialog(QDialog):
             has_key = self._has_existing_key(provider)
             if has_key:
                 self.key_status_lbl.setText(
-                    "<span style='color:#34d399; font-weight:600;'>Klucz zapisany w .env</span> "
+                    "<span style='color:#00e65c; font-weight:600;'>Klucz zapisany w .env</span> "
                     "(pole poniżej możesz zostawić puste)"
                 )
             else:

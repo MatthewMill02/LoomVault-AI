@@ -47,9 +47,9 @@ def _file_icon(path: Path, size: int = 13, *, muted: bool = False):
     """Dobiera ikonę SVG dopasowaną do typu pliku."""
     ext = path.suffix.lower()
     if is_image_file(path):
-        return svg_icon("eye", "#6ee7b7" if not muted else "#7aa899", size)
+        return svg_icon("eye", "#39ff88" if not muted else "#7aa899", size)
     if ext in {".pdf", ".docx"}:
-        return svg_icon("book-open", "#7dd3fc" if not muted else "#7a9fb8", size)
+        return svg_icon("book-open", "#22ff7a" if not muted else "#26cc6b", size)
     return svg_icon("scroll-text", "#9ea6ba" if not muted else "#94a3b8", size)
 
 ROLE_REL_PATH = Qt.ItemDataRole.UserRole + 1
@@ -90,7 +90,7 @@ _FOLDER_FG = QColor("#f0f2f7")
 _ANALYZING_BG = QColor("#362a11")
 _ANALYZING_FG = QColor("#fcd34d")
 _FINAL_BG = QColor("#122e24")
-_FINAL_FG = QColor("#6ee7b7")
+_FINAL_FG = QColor("#39ff88")
 
 
 class NoteEditorDialog(QDialog):
@@ -189,7 +189,7 @@ class NoteEditorDialog(QDialog):
         self.saved = True
         self.setWindowTitle(f"Edytor — {self.display_name}")
         self.status_lbl.setText("Zapisano pomyślnie")
-        self.status_lbl.setStyleSheet("font-size: 11px; color: #6ee7b7;")
+        self.status_lbl.setStyleSheet("font-size: 11px; color: #39ff88;")
 
     def reject(self) -> None:
         if self._dirty:
@@ -234,7 +234,7 @@ class VaultTreePanel(QWidget):
         header = QHBoxLayout()
         header.setSpacing(6)
         icon_lbl = QLabel()
-        icon_lbl.setPixmap(svg_icon("book-open", "#a78bfa", 16).pixmap(16, 16))
+        icon_lbl.setPixmap(svg_icon("book-open", "#00e65c", 16).pixmap(16, 16))
         header.addWidget(icon_lbl)
 
         title = QLabel("Bazy wiedzy")
@@ -302,7 +302,7 @@ class VaultTreePanel(QWidget):
                 background-color: #20232c;
             }
             QTreeWidget::item:selected {
-                background-color: #2b2740;
+                background-color: #0e2618;
                 color: #f5f5f7;
             }
             """
@@ -419,7 +419,7 @@ class VaultTreePanel(QWidget):
             if entry.is_dir():
                 folder_count += 1
                 item = QTreeWidgetItem(parent_item, [entry.name])
-                item.setIcon(0, svg_icon("folder", "#a78bfa", 14))
+                item.setIcon(0, svg_icon("folder", "#00e65c", 14))
                 item.setData(0, ROLE_REL_PATH, rel)
                 item.setData(0, ROLE_IS_DIR, True)
                 item.setData(0, ROLE_ABS_PATH, str(entry))
@@ -502,7 +502,7 @@ class VaultTreePanel(QWidget):
                 0,
                 svg_icon(
                     "folder" if is_dir else "circle-check",
-                    "#6ee7b7",
+                    "#39ff88",
                     14 if is_dir else 13,
                 ),
             )
@@ -526,7 +526,7 @@ class VaultTreePanel(QWidget):
             font.setBold(is_dir)
             item.setIcon(
                 0,
-                svg_icon("folder", "#a78bfa", 14)
+                svg_icon("folder", "#00e65c", 14)
                 if is_dir
                 else _file_icon(Path(name), 13),
             )
@@ -574,12 +574,12 @@ class VaultTreePanel(QWidget):
                 border-radius: 4px;
             }
             QMenu::item:selected {
-                background-color: #312659;
+                background-color: #00993e;
                 color: #ffffff;
             }
             QMenu::item:default {
                 font-weight: 700;
-                color: #6ee7b7;
+                color: #39ff88;
             }
             """
         )
@@ -602,7 +602,7 @@ class VaultTreePanel(QWidget):
         # Pierwsza, wyróżniona opcja dla bazy wiedzy (folderu): "Dodaj notatki..."
         if item is not None and is_dir and not is_inbox_root and target_rel_dir:
             act_add_notes = menu.addAction(
-                svg_icon("sparkles", "#6ee7b7", 14),
+                svg_icon("sparkles", "#39ff88", 14),
                 "Dodaj notatki...",
             )
             act_add_notes.triggered.connect(
@@ -620,7 +620,7 @@ class VaultTreePanel(QWidget):
 
         if not is_inbox_root:
             act_new_folder = menu.addAction(
-                svg_icon("folder", "#a78bfa", 14),
+                svg_icon("folder", "#00e65c", 14),
                 "Nowa baza (folder)...",
             )
             act_new_folder.triggered.connect(
@@ -628,7 +628,7 @@ class VaultTreePanel(QWidget):
             )
 
             act_new_note = menu.addAction(
-                svg_icon("sparkles", "#6ee7b7", 14),
+                svg_icon("sparkles", "#39ff88", 14),
                 "Nowa notatka (.md)...",
             )
             act_new_note.triggered.connect(

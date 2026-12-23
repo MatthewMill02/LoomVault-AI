@@ -195,11 +195,11 @@ class VaultRefHighlighter(QSyntaxHighlighter):
         self._file_refs: set[str] = set()
 
         self._folder_fmt = QTextCharFormat()
-        self._folder_fmt.setForeground(QColor("#c4b5fd"))
+        self._folder_fmt.setForeground(QColor("#39ff88"))
         self._folder_fmt.setFontWeight(QFont.Weight.Bold)
 
         self._file_fmt = QTextCharFormat()
-        self._file_fmt.setForeground(QColor("#5eb5ff"))
+        self._file_fmt.setForeground(QColor("#00e65c"))
         self._file_fmt.setFontWeight(QFont.Weight.Bold)
 
     def set_refs(self, folder_refs: set[str], file_refs: set[str]) -> bool:
@@ -274,7 +274,7 @@ class VaultAutoLineEdit(QTextEdit):
                 font-size: 13px;
             }
             QTextEdit:focus {
-                border: 1px solid #7c5cff;
+                border: 1px solid #00d957;
             }
             """
         )
@@ -293,7 +293,7 @@ class VaultAutoLineEdit(QTextEdit):
             """
             QListView {
                 background-color: #191d28;
-                border: 1px solid #5c46a6;
+                border: 1px solid #00cc55;
                 border-radius: 6px;
                 color: #e6e8f0;
                 padding: 4px;
@@ -304,7 +304,7 @@ class VaultAutoLineEdit(QTextEdit):
                 border-radius: 4px;
             }
             QListView::item:selected {
-                background-color: #3c2c73;
+                background-color: #00a846;
                 color: #ffffff;
             }
             """

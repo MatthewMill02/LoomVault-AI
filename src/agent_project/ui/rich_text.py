@@ -25,8 +25,8 @@ _COLOR_MUTED = "#8d919e"
 _COLOR_BOLD = "#ffffff"
 _COLOR_CODE_FG = "#e8c27a"
 _COLOR_CODE_BG = "#2b2b2f"
-_COLOR_LINK = "#5eb5ff"
-_COLOR_CITE_FG = "#6ee7b7"
+_COLOR_LINK = "#00e65c"
+_COLOR_CITE_FG = "#39ff88"
 _COLOR_CITE_BG = "#162a23"
 
 _INLINE_TOKEN_RE = re.compile(
@@ -260,7 +260,7 @@ def format_json_inline(value: Any) -> str:
     safe = re.sub(
         r"&quot;([^&]+?)&quot;(\s*:)",
         lambda m: (
-            f"<span style='color:#7dd3fc;'>&quot;{m.group(1)}&quot;</span>{m.group(2)}"
+            f"<span style='color:#22ff7a;'>&quot;{m.group(1)}&quot;</span>{m.group(2)}"
         ),
         safe,
     )

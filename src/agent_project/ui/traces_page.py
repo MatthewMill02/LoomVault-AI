@@ -96,6 +96,8 @@ class TracesPage(QWidget):
         top_bar.addWidget(self.cache_status_lbl)
 
         clear_cache_btn = QPushButton("Wyczyść cache RAG")
+        clear_cache_btn.setIcon(svg_icon("trash-2", "#dbe0ee", 13))
+        clear_cache_btn.setIconSize(icon_size(13))
         clear_cache_btn.setProperty("class", "secondary")
         clear_cache_btn.clicked.connect(self._on_clear_cache_clicked)
         top_bar.addWidget(clear_cache_btn)
@@ -139,7 +141,7 @@ class TracesPage(QWidget):
         self.live_phase_label = QLabel("Aktualny proces: bezczynny (gotowy)")
         self.live_phase_label.setWordWrap(True)
         self.live_phase_label.setStyleSheet(
-            "font-size: 12px; color: #b7c8e0; font-weight: 600;"
+            "font-size: 12px; color: #5cff9d; font-weight: 600;"
         )
         p_layout.addWidget(self.live_phase_label)
 
@@ -151,7 +153,7 @@ class TracesPage(QWidget):
         self.live_progress.setStyleSheet(
             "QProgressBar { background-color: #12151d; border: 1px solid #2b3146; "
             "border-radius: 3px; } "
-            "QProgressBar::chunk { background-color: #4f7cac; border-radius: 3px; }"
+            "QProgressBar::chunk { background-color: #00e65c; border-radius: 3px; }"
         )
         p_layout.addWidget(self.live_progress)
         layout.addWidget(process_box)
@@ -323,7 +325,7 @@ class TracesPage(QWidget):
         if summary.success is True:
             self.hist_kpi_status.setText("Sukces")
             self.hist_kpi_status.setStyleSheet(
-                "font-size: 14px; font-weight: 700; color: #34d399;"
+                "font-size: 14px; font-weight: 700; color: #00e65c;"
             )
         elif summary.success is False:
             self.hist_kpi_status.setText("Porażka")
@@ -353,14 +355,14 @@ class TracesPage(QWidget):
 
         if summary.goal:
             self.trace_pretty_view.add_card_html(
-                "<div style='color:#b7c8e0; font-size:11px; font-weight:700; margin-bottom:2px;'>CEL</div>"
+                "<div style='color:#5cff9d; font-size:11px; font-weight:700; margin-bottom:2px;'>CEL</div>"
                 f"<div style='color:#f1f3f9; font-size:13px;'>{html.escape(summary.goal)}</div>",
-                bg_color="#18202c",
-                border_color="#3b4d68",
+                bg_color="#0c2015",
+                border_color="#00a846",
             )
 
-        tool_ico = svg_html_img("wrench", "#7dd3fc", 13)
-        eye_ico = svg_html_img("eye", "#6ee7b7", 13)
+        tool_ico = svg_html_img("wrench", "#22ff7a", 13)
+        eye_ico = svg_html_img("eye", "#39ff88", 13)
         shield_ico = svg_html_img("shield", "#fca5a5", 13)
         for ev in summary.events:
             ev_type = ev.get("event", "")
@@ -376,7 +378,7 @@ class TracesPage(QWidget):
                 if usage.get("cost"):
                     meta += f" | ${float(usage['cost']):.5f}"
                 part = (
-                    f"<div><b style='color:#b7c8e0;'>KROK {step}</b> "
+                    f"<div><b style='color:#5cff9d;'>KROK {step}</b> "
                     f"<span style='color:#8b92a8; font-size:11px;'>({meta})</span></div>"
                 )
                 thought = str(payload.get("thought") or "")
@@ -396,7 +398,7 @@ class TracesPage(QWidget):
                 obs_html = render_rich_markdown(str(payload.get("observation") or ""))
                 t_name = str(payload.get("tool_name") or "")
                 self.trace_pretty_view.add_card_html(
-                    f"<div style='margin-bottom:4px;'><span style='color:#6ee7b7; font-size:11px; font-weight:700;'>"
+                    f"<div style='margin-bottom:4px;'><span style='color:#39ff88; font-size:11px; font-weight:700;'>"
                     f"{eye_ico} OBSERWACJA</span> {code_pill(t_name)}</div>{obs_html}",
                     bg_color="#13221d",
                     border_color="#235243",
@@ -404,7 +406,7 @@ class TracesPage(QWidget):
                 )
             elif ev_type == "policy_check":
                 allowed = bool(payload.get("allowed", True))
-                color = "#6ee7b7" if allowed else "#fca5a5"
+                color = "#39ff88" if allowed else "#fca5a5"
                 bg = "#13221d" if allowed else "#2a191e"
                 border = "#235243" if allowed else "#6b2d3c"
                 label = (
@@ -422,14 +424,14 @@ class TracesPage(QWidget):
                 )
             elif ev_type.startswith("rag_"):
                 self.trace_pretty_view.add_card_html(
-                    f"<b style='color:#7dd3fc;'>{html.escape(ev_type)}</b> "
+                    f"<b style='color:#22ff7a;'>{html.escape(ev_type)}</b> "
                     f"{format_json_inline(payload)}",
-                    bg_color="#14212c",
-                    border_color="#26506b",
+                    bg_color="#0c2015",
+                    border_color="#00a846",
                 )
             elif ev_type == "goal_completed":
                 ok = payload.get("success")
-                color = "#34d399" if ok else "#f87171"
+                color = "#00e65c" if ok else "#f87171"
                 border = "#235243" if ok else "#6b2d3c"
                 bg = "#13221d" if ok else "#26181c"
                 lbl = "ZAKOŃCZONO: SUKCES" if ok else "ZAKOŃCZONO"

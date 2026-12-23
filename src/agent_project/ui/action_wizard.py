@@ -24,6 +24,7 @@ from PySide6.QtWidgets import (
 from agent_project.file_extract import is_supported_attachment
 from agent_project.ui.autocomplete import extract_clipboard_image_path
 from agent_project.ui.helpers import format_size
+from agent_project.ui.icon_utils import icon_size, svg_icon, svg_pixmap
 
 SUPPORTED_DIALOG_FILTER = (
     "Obsługiwane pliki (*.txt *.md *.markdown *.docx *.pdf *.csv *.xlsx *.pptx *.png *.jpg *.jpeg *.webp *.bmp);;"
@@ -63,6 +64,12 @@ class FileDropZone(QFrame):
         layout.setSpacing(6)
         layout.setAlignment(Qt.AlignmentFlag.AlignCenter)
 
+        upload_ico = QLabel()
+        upload_ico.setAlignment(Qt.AlignmentFlag.AlignCenter)
+        upload_ico.setPixmap(svg_pixmap("upload", "#00e65c", 28))
+        upload_ico.setAttribute(Qt.WidgetAttribute.WA_TransparentForMouseEvents)
+        layout.addWidget(upload_ico)
+
         title = QLabel("Przeciągnij pliki tutaj lub kliknij, aby wybrać z urządzenia")
         title.setAlignment(Qt.AlignmentFlag.AlignCenter)
         title.setStyleSheet("font-size: 14px; font-weight: 600; color: #e6e8f0;")
@@ -76,8 +83,8 @@ class FileDropZone(QFrame):
         layout.addWidget(hint)
 
     def _set_hover_style(self, active: bool) -> None:
-        border = "#6b8ab8" if active else "#363e52"
-        bg = "#19202e" if active else "#131720"
+        border = "#00e65c" if active else "#363e52"
+        bg = "#0e2619" if active else "#131720"
         self.setStyleSheet(
             f"FileDropZone {{ background-color: {bg}; border: 1.5px dashed {border}; "
             "border-radius: 10px; }}"
@@ -185,7 +192,7 @@ class ActionWizardDialog(QDialog):
 
         self.step_badge = QLabel("Krok 1 z 2")
         self.step_badge.setStyleSheet(
-            "color: #b7c8e0; background-color: #1c2432; border: 1px solid #35445c; "
+            "color: #5cff9d; background-color: #0d2417; border: 1px solid #00a846; "
             "border-radius: 6px; padding: 4px 10px; font-size: 11px; font-weight: 600;"
         )
         header.addWidget(self.step_badge, alignment=Qt.AlignmentFlag.AlignTop)
@@ -208,19 +215,25 @@ class ActionWizardDialog(QDialog):
         self.cancel_btn.clicked.connect(self.reject)
         footer.addWidget(self.cancel_btn)
 
-        self.back_btn = QPushButton("<- Wstecz")
+        self.back_btn = QPushButton("Wstecz")
+        self.back_btn.setIcon(svg_icon("arrow-left", "#dbe0ee", 14))
+        self.back_btn.setIconSize(icon_size(14))
         self.back_btn.setProperty("class", "secondary")
         self.back_btn.setVisible(False)
         self.back_btn.clicked.connect(self._go_step1)
         footer.addWidget(self.back_btn)
 
-        self.next_btn = QPushButton("Dalej ->")
+        self.next_btn = QPushButton("Dalej")
+        self.next_btn.setIcon(svg_icon("arrow-right", "#04140a", 14))
+        self.next_btn.setIconSize(icon_size(14))
         self.next_btn.setDefault(True)
         self.next_btn.setAutoDefault(True)
         self.next_btn.clicked.connect(self._go_step2)
         footer.addWidget(self.next_btn)
 
         self.run_btn = QPushButton("Wykonaj")
+        self.run_btn.setIcon(svg_icon("check", "#04140a", 14))
+        self.run_btn.setIconSize(icon_size(14))
         self.run_btn.setVisible(False)
         self.run_btn.clicked.connect(self._submit_final)
         footer.addWidget(self.run_btn)
@@ -257,11 +270,15 @@ class ActionWizardDialog(QDialog):
         list_header.addStretch()
 
         pick_btn = QPushButton("Dodaj z urządzenia...")
+        pick_btn.setIcon(svg_icon("plus", "#dbe0ee", 13))
+        pick_btn.setIconSize(icon_size(13))
         pick_btn.setProperty("class", "chip")
         pick_btn.clicked.connect(self.drop_zone.pick_files)
         list_header.addWidget(pick_btn)
 
         self.remove_file_btn = QPushButton("Usuń zaznaczony")
+        self.remove_file_btn.setIcon(svg_icon("trash-2", "#fca5a5", 13))
+        self.remove_file_btn.setIconSize(icon_size(13))
         self.remove_file_btn.setProperty("class", "chip")
         self.remove_file_btn.setEnabled(False)
         self.remove_file_btn.clicked.connect(self._remove_selected_file)
@@ -352,9 +369,9 @@ class ActionWizardDialog(QDialog):
 
     def _update_next_label(self) -> None:
         if self.files_optional and not self._selected_files:
-            self.next_btn.setText("Pomiń pliki ->")
+            self.next_btn.setText("Pomiń pliki")
         else:
-            self.next_btn.setText("Dalej ->")
+            self.next_btn.setText("Dalej")
 
     def _validate_base_name(self) -> str | None:
         if self.base_name_input is None:
@@ -472,6 +489,8 @@ class DeleteNotesDialog(QDialog):
         footer.addWidget(cancel_btn)
 
         del_btn = QPushButton("Usuń zaznaczone")
+        del_btn.setIcon(svg_icon("trash-2", "#f5c2c7", 14))
+        del_btn.setIconSize(icon_size(14))
         del_btn.setStyleSheet(
             "QPushButton { background-color: #4a2328; color: #f5c2c7; "
             "border: 1px solid #7d3840; border-radius: 6px; padding: 7px 14px; font-weight: 600; } "

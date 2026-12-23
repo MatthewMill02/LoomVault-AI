@@ -23,11 +23,11 @@ NOTE_MIME_TYPE = "application/x-loomvault-note"
 
 _BUBBLE_STYLES: dict[str, tuple[str, str, str]] = {
     # (kolor nagłówka, tło dymka, obramowanie dymka)
-    "user": ("#7cc4ff", "#172230", "#294563"),
-    "agent": ("#d8ccff", "#1c1b24", "#443870"),
-    "rag": ("#7dd3fc", "#14212c", "#26506b"),
-    "vlm": ("#6ee7b7", "#142420", "#235243"),
-    "system": ("#6ee7b7", "#15231f", "#245245"),
+    "user": ("#22ff7a", "#0c2015", "#00a846"),
+    "agent": ("#5cff9d", "#0d2116", "#00a846"),
+    "rag": ("#22ff7a", "#0c2015", "#00a846"),
+    "vlm": ("#39ff88", "#142420", "#235243"),
+    "system": ("#39ff88", "#15231f", "#245245"),
     "error": ("#fca5a5", "#29191d", "#6b2d3c"),
 }
 
@@ -180,12 +180,12 @@ class ChatViewWidget(QScrollArea):
         if attached_file is not None and attached_file.exists():
             chip = QFrame()
             chip.setStyleSheet(
-                "QFrame { background-color: #152333; border: 1px solid #2b4a69; border-radius: 6px; }"
+                "QFrame { background-color: #0c2015; border: 1px solid #00a846; border-radius: 6px; }"
             )
             ch_layout = QVBoxLayout(chip)
             ch_layout.setContentsMargins(8, 5, 8, 5)
             ch_lbl = QLabel(
-                f"<span style='color:#7dd3fc; font-weight:600; font-size:11.5px;'>"
+                f"<span style='color:#22ff7a; font-weight:600; font-size:11.5px;'>"
                 f"Załączony plik:</span> "
                 f"<span style='color:#e6e8f0; font-size:11.5px;'>{html.escape(attached_file.name)}</span>"
             )

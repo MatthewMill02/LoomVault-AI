@@ -52,7 +52,7 @@ _DEFAULT_TOOL_ARGS: dict[str, dict[str, Any]] = {
 }
 
 _CATEGORY_STYLE: dict[str, tuple[str, str, str]] = {
-    "read_only": ("#7dd3fc", "#152b3b", "#2a5d7c"),
+    "read_only": ("#22ff7a", "#0c2416", "#00b84c"),
     "reversible_write": ("#fcd34d", "#332813", "#6b501e"),
     "sensitive": ("#fca5a5", "#2d191e", "#6b2d3c"),
 }
@@ -136,7 +136,7 @@ class McpServerPage(QWidget):
         top_row.setSpacing(10)
 
         ico = QLabel()
-        ico.setPixmap(svg_icon("plug", "#a78bfa", 20).pixmap(20, 20))
+        ico.setPixmap(svg_icon("plug", "#00e65c", 20).pixmap(20, 20))
         top_row.addWidget(ico)
 
         title = QLabel(f"Serwer MCP — {MCP_SERVER_NAME}")
@@ -157,7 +157,7 @@ class McpServerPage(QWidget):
         top_row.addWidget(self.toggle_server_btn)
 
         self.self_test_btn = QPushButton("Sprawdź narzędzia (Test MCP)")
-        self.self_test_btn.setIcon(svg_icon("badge-check", "#6ee7b7", 14))
+        self.self_test_btn.setIcon(svg_icon("badge-check", "#39ff88", 14))
         self.self_test_btn.setIconSize(icon_size(14))
         self.self_test_btn.setProperty("class", "secondary")
         self.self_test_btn.clicked.connect(self._run_self_test)
@@ -355,7 +355,7 @@ class McpServerPage(QWidget):
 
         header = QHBoxLayout()
         ico = QLabel()
-        ico.setPixmap(svg_icon("flask-conical", "#c4b5fd", 16).pixmap(16, 16))
+        ico.setPixmap(svg_icon("flask-conical", "#39ff88", 16).pixmap(16, 16))
         header.addWidget(ico)
         title = QLabel("Interaktywny tester narzędzia")
         title.setProperty("class", "sectionTitle")
@@ -414,7 +414,7 @@ class McpServerPage(QWidget):
 
         l_header = QHBoxLayout()
         l_ico = QLabel()
-        l_ico.setPixmap(svg_icon("scroll-text", "#7dd3fc", 15).pixmap(15, 15))
+        l_ico.setPixmap(svg_icon("scroll-text", "#22ff7a", 15).pixmap(15, 15))
         l_header.addWidget(l_ico)
         l_title = QLabel("Log serwera i diagnostyki")
         l_title.setProperty("class", "sectionTitle")
@@ -626,7 +626,7 @@ class McpServerPage(QWidget):
         )
         proc.start()
         if proc.waitForStarted(2000):
-            self._update_server_badge("Działa (stdio)", "#34d399", "#132a24", "#1f5948")
+            self._update_server_badge("Działa (stdio)", "#00e65c", "#132a24", "#1f5948")
             self.toggle_server_btn.setText("Zatrzymaj serwer")
             self.toggle_server_btn.setIcon(svg_icon("x-circle", "#ffffff", 14))
             self._append_log(

@@ -262,7 +262,7 @@ class MockClient:
 
 def get_openrouter_key_status() -> tuple[bool, str]:
     """Sprawdza, czy klucz OPENROUTER_API_KEY jest ustawiony i zwraca zamaskowany skrót."""
-    load_dotenv()
+    load_dotenv(override=True)
     api_key = (os.getenv("OPENROUTER_API_KEY") or "").strip()
     if not api_key:
         return False, "Brak klucza w pliku .env"
@@ -273,7 +273,7 @@ def get_openrouter_key_status() -> tuple[bool, str]:
 
 def get_configured_openrouter_model() -> str:
     """Zwraca domyślny model OpenRouter z .env lub 'openrouter/free'."""
-    load_dotenv()
+    load_dotenv(override=True)
     return (os.getenv("MODEL_NAME") or "").strip() or "openrouter/free"
 
 
@@ -299,7 +299,7 @@ def get_gemini_key_status(env_path: Path | None = None) -> tuple[bool, str]:
 
 def get_configured_gemini_model() -> str:
     """Zwraca domyślny model Gemini z .env lub 'gemini-3.5-flash-lite'."""
-    load_dotenv()
+    load_dotenv(override=True)
     return (os.getenv("GEMINI_MODEL") or "").strip() or "gemini-3.5-flash-lite"
 
 

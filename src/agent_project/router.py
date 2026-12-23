@@ -22,10 +22,14 @@ ROUTE_LABELS: dict[RouteTarget, str] = {
 _CREATE_ACTION_RE = re.compile(
     r"\b("
     r"utwórz|utworz|stwórz|stworz|dodaj|dopisz|zapisz|zredaguj|"
-    r"edytuj|zmień|zmien|zaktualizuj|popraw|przepisz|"
+    r"edytuj|zmień|zmien|zaktualizuj|popraw|przepisz|podmień|podmien|zastąp|zastap|"
+    r"przenieś|przenies|przesuń|przesun|przemianuj|konwertuj|przekonwertuj|"
+    r"cofnij|przywróć|przywroc|undo|"
     r"usuń|usun|skasuj|wykasuj|wyczyść|wyczysc|"
-    r"wylistuj|inbox|nowa_notatka|"
-    r"create|append|write|save|edit|update|delete|remove|list\s+notes"
+    r"wylistuj|inbox|nowa_notatka|martwe\s+linki|osierocone|analiza\s+linków|audyt\s+bazy|"
+    r"historia\s+zmian|ostatnie\s+zmiany|"
+    r"create|append|write|save|edit|update|replace|move|rename|convert|undo|"
+    r"delete|remove|list\s+notes|broken\s+links|orphan"
     r")\b|"
     r"\blista\s+(notatek|plików|plikow|baz)\b",
     re.IGNORECASE,

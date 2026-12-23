@@ -27,13 +27,13 @@ STRUKTURA BAZY WIEDZY:
 - NIGDY nie twórz pliku `.md` zamiast folderu, gdy użytkownik prosi: "stwórz bazę wiedzy o nazwie X"! Najpierw wywołaj `create_vault_folder(folder_path="X")` (a ewentualne notatki zapisuj już wewnątrz tego folderu jako `X/Nazwa.md`).
 
 KATEGORIE NARZĘDZI:
-- read_only: list_vault_notes, read_vault_note, search_vault_notes, list_inbox_notes, read_inbox_note
-- reversible_write: create_vault_folder (tworzy folder bazy wiedzy), create_vault_note (tworzy plik .md, nie nadpisuje), append_vault_section (dopisuje sekcję)
+- read_only: list_vault_notes, read_vault_note, search_vault_notes, analyze_vault_links, list_vault_history, list_inbox_notes, read_inbox_note
+- reversible_write: create_vault_folder, create_vault_note (nie nadpisuje), append_vault_section, update_vault_section (podmienia sekcję `##`), move_vault_note (przenosi/zmienia nazwę), convert_inbox_to_note (pełna konwersja pliku z inbox do .md z frontmatterem YAML), undo_last_vault_change
 - sensitive: delete_vault_note (wymaga fizycznego potwierdzenia użytkownika po stronie aplikacji)
 
 ZASADY DZIAŁANIA:
 1. Pracujesz w ograniczonej pętli kroków (maksymalnie 12 kroków).
-2. Jeśli użytkownik wskazuje surowy plik (np. `.txt` lub plik z `inbox/`), NAJPIERW odczytaj jego treść przez `read_inbox_note` (lub sprawdź nazwę przez `list_inbox_notes`) — nigdy nie zmyślaj treści pliku!
+2. Jeśli użytkownik wskazuje plik z `inbox/` (`.txt`, `.md`, `.pdf`, `.docx`, `.csv`, `.xlsx`, `.pptx`), użyj `read_inbox_note` lub `convert_inbox_to_note` (dla pełnej konwersji bez ucinania) — nigdy nie zmyślaj treści pliku!
 3. Wynik każdego narzędzia ma ustrukturyzowany JSON ze statusem (np. ok, already_exists, not_found, confirmation_required, denied).
 4. Jeśli obserwacja zwróci already_exists, not_found lub confirmation_required — zmień swój plan (nie powtarzaj bezmyślnie tego samego wywołania).
 5. Nigdy nie twierdź, że użytkownik potwierdził akcję wrażliwą — potwierdzenie sprawdza wyłącznie aplikacja.
@@ -68,6 +68,7 @@ class AgentRunner:
         self,
         client: ModelClient,
         vault_dir: Path | None = None,
+        inbox_dir: Path | None = None,
         max_steps: int = MAX_STEPS_DEFAULT,
         max_cost_usd: float = MAX_COST_USD_DEFAULT,
         trace_path: Path | None = None,
@@ -75,9 +76,11 @@ class AgentRunner:
         on_phase_update: Callable[[str], None] | None = None,
         on_active_paths: Callable[[set[str], set[str]], None] | None = None,
         confirmation_handler: ConfirmationCallback | None = None,
+        conversation_history: list[dict[str, Any]] | None = None,
     ) -> None:
         self.client = client
         self.vault_dir = vault_dir
+        self.inbox_dir = inbox_dir
         self.max_steps = max_steps
         self.max_cost_usd = max_cost_usd
         self.trace_path = (
@@ -89,6 +92,9 @@ class AgentRunner:
         self.on_phase_update = on_phase_update
         self.on_active_paths = on_active_paths
         self.confirmation_handler = confirmation_handler
+        self.conversation_history: list[dict[str, Any]] = list(
+            conversation_history or []
+        )
 
     def _emit_phase(self, message: str) -> None:
         if self.on_phase_update:
@@ -98,9 +104,20 @@ class AgentRunner:
         if self.on_active_paths:
             self.on_active_paths(set(analyzing), set(final_sources))
 
-    def run(self, goal: str) -> AgentRunResult:
+    def run(
+        self,
+        goal: str,
+        *,
+        conversation_history: list[dict[str, Any]] | None = None,
+    ) -> AgentRunResult:
+        prior = (
+            conversation_history
+            if conversation_history is not None
+            else self.conversation_history
+        )
         messages: list[dict[str, Any]] = [
             {"role": "system", "content": SYSTEM_PROMPT},
+            *prior,
             {"role": "user", "content": goal},
         ]
 
@@ -220,21 +237,24 @@ class AgentRunner:
                 else:
                     args = raw_args or {}
 
-                args_filename = args.get("filename")
-                if isinstance(args_filename, str) and args_filename.strip():
-                    analyzing_paths.add(args_filename.strip())
-                    self._emit_paths(analyzing_paths, touched_paths)
+                for key_name in ("filename", "source", "destination", "target_filename"):
+                    val = args.get(key_name)
+                    if isinstance(val, str) and val.strip():
+                        analyzing_paths.add(val.strip())
+                self._emit_paths(analyzing_paths, touched_paths)
 
                 result = execute_tool_structured(
                     func_name,
                     args,
                     vault_dir=self.vault_dir,
                     confirmation_handler=self.confirmation_handler,
+                    inbox_dir=self.inbox_dir,
                 )
                 if result.status == "ok":
-                    data_fn = result.data.get("filename")
-                    if isinstance(data_fn, str) and data_fn.strip():
-                        touched_paths.add(data_fn.strip())
+                    for key_name in ("filename", "destination"):
+                        data_fn = result.data.get(key_name)
+                        if isinstance(data_fn, str) and data_fn.strip():
+                            touched_paths.add(data_fn.strip())
                     data_folder = result.data.get("folder")
                     if isinstance(data_folder, str) and data_folder.strip():
                         touched_paths.add(data_folder.strip())
@@ -293,6 +313,14 @@ class AgentRunner:
                 "final_text": final_answer,
             },
         )
+
+        # Zapisz zwartą turę konwersacji (bez nadmiaru surowych obserwacji narzędzi)
+        if final_answer:
+            self.conversation_history = [
+                *prior,
+                {"role": "user", "content": goal},
+                {"role": "assistant", "content": final_answer},
+            ][-20:]
 
         # Po zakończeniu zostawiamy podświetlone wyłącznie finalne źródła (emerald)
         final_sources = set(touched_paths)

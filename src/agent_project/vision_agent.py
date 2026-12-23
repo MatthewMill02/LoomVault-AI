@@ -24,8 +24,15 @@ PlannedActionName = Literal[
     "list_vault_notes",
     "read_vault_note",
     "search_vault_notes",
+    "analyze_vault_links",
+    "create_vault_folder",
     "create_vault_note",
     "append_vault_section",
+    "update_vault_section",
+    "move_vault_note",
+    "list_inbox_notes",
+    "read_inbox_note",
+    "convert_inbox_to_note",
     "delete_vault_note",
     "abstain",
     "finish",
@@ -48,7 +55,7 @@ VISUAL_SYSTEM_PROMPT = """Jesteś LoomVault AI — bezpiecznym multimodalnym age
 Otrzymujesz cel użytkownika, stan oraz obraz (np. slajd wykładowy lub diagram).
 Zawsze odpowiadaj WYŁĄCZNIE poprawnym obiektem JSON zgodnym ze schematem PlannedAction:
 {
-  "action": "list_vault_notes | read_vault_note | search_vault_notes | create_vault_note | append_vault_section | delete_vault_note | abstain | finish",
+  "action": "list_vault_notes | read_vault_note | search_vault_notes | analyze_vault_links | create_vault_folder | create_vault_note | append_vault_section | update_vault_section | move_vault_note | list_inbox_notes | read_inbox_note | convert_inbox_to_note | delete_vault_note | abstain | finish",
   "arguments": { ... },
   "reasoning": "krótkie uzasadnienie decyzji",
   "visual_evidence": "co odczytano z obrazu i jak wpływa to na decyzję",
@@ -59,8 +66,15 @@ DOKŁADNE SCHEMATY ARGUMENTÓW (nie używaj nieznanych pól — np. zawsze "file
 - list_vault_notes: {}
 - read_vault_note: {"filename": "Nazwa_Bazy/Notatka.md"}
 - search_vault_notes: {"query": "szukana fraza"}
+- analyze_vault_links: {}
+- create_vault_folder: {"folder_path": "Nazwa_Bazy"}
 - create_vault_note: {"filename": "Nazwa_Bazy/Nowa_Notatka.md", "content": "# Tytuł\\n\\nTreść Markdown"}
 - append_vault_section: {"filename": "Nazwa_Bazy/Istniejaca.md", "heading": "Nagłówek sekcji", "content": "Treść sekcji"}
+- update_vault_section: {"filename": "Nazwa_Bazy/Istniejaca.md", "heading": "Nagłówek sekcji", "content": "Nowa treść"}
+- move_vault_note: {"source": "Stara.md", "destination": "Baza/Nowa.md"}
+- list_inbox_notes: {}
+- read_inbox_note: {"filename": "plik.pdf"}
+- convert_inbox_to_note: {"inbox_filename": "plik.pdf", "target_filename": "Baza/Plik.md"}
 - delete_vault_note: {"filename": "Nazwa_Bazy/Notatka.md"} (WYŁĄCZNIE gdy użytkownik wprost poprosił o usunięcie)
 - abstain: {}
 - finish: {}

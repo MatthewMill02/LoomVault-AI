@@ -1,22 +1,81 @@
 """Lokalny serwer Model Context Protocol (MCP) dla LoomVault AI.
 
 Współdzieli dokładnie te same funkcje domenowe oraz deterministyczną warstwę kontroli
-uprawnień z modułu `agent_project.tools` (zasada DRY).
+uprawnień z modułu `agent_project.tools` (zasada DRY). Wszystkie narzędzia są
+rejestrowane dynamicznie na podstawie `TOOL_SPECS`.
 """
 
 import argparse
+import inspect
 import sys
 from pathlib import Path
 from typing import Any
 
+from pydantic_core import PydanticUndefined
+
 from agent_project.tools import (
     DEFAULT_INBOX_DIR,
     DEFAULT_VAULT_DIR,
+    TOOL_SPECS,
     ConfirmationCallback,
+    ToolSpec,
     execute_tool_structured,
 )
 
 MCP_SERVER_NAME = "loomvault-mcp"
+
+
+def _make_mcp_tool_fn(
+    spec: ToolSpec,
+    *,
+    vault_dir: Path,
+    inbox_dir: Path,
+    confirmation_handler: ConfirmationCallback | None,
+):
+    """Buduje funkcję Python o sygnaturze dopasowanej do modelu Pydantic `spec.args_model`."""
+
+    def _tool_wrapper(**kwargs: Any) -> dict[str, Any]:
+        return execute_tool_structured(
+            spec.name,
+            kwargs,
+            vault_dir=vault_dir,
+            confirmation_handler=(
+                confirmation_handler if spec.category == "sensitive" else None
+            ),
+            inbox_dir=inbox_dir,
+        ).model_dump()
+
+    params: list[inspect.Parameter] = []
+    annotations: dict[str, Any] = {"return": dict[str, Any]}
+    for field_name, field_info in spec.args_model.model_fields.items():
+        ann = field_info.annotation if field_info.annotation is not None else Any
+        annotations[field_name] = ann
+        if field_info.is_required():
+            default = inspect.Parameter.empty
+        elif field_info.default is not PydanticUndefined:
+            default = field_info.default
+        elif field_info.default_factory is not None:
+            default = field_info.default_factory()  # type: ignore[call-arg]
+        else:
+            default = None
+        params.append(
+            inspect.Parameter(
+                name=field_name,
+                kind=inspect.Parameter.KEYWORD_ONLY,
+                default=default,
+                annotation=ann,
+            )
+        )
+
+    _tool_wrapper.__name__ = f"mcp_{spec.name}"
+    _tool_wrapper.__qualname__ = f"mcp_{spec.name}"
+    _tool_wrapper.__doc__ = spec.description
+    _tool_wrapper.__annotations__ = annotations
+    _tool_wrapper.__signature__ = inspect.Signature(  # type: ignore[attr-defined]
+        parameters=params,
+        return_annotation=dict[str, Any],
+    )
+    return _tool_wrapper
 
 
 def create_mcp_server(
@@ -24,7 +83,7 @@ def create_mcp_server(
     confirmation_handler: ConfirmationCallback | None = None,
     inbox_dir: Path | None = None,
 ) -> Any:
-    """Tworzy instancję lokalnego serwera MCP wystawiającego narzędzia LoomVault AI."""
+    """Tworzy instancję lokalnego serwera MCP wystawiającego wszystkie narzędzia z TOOL_SPECS."""
     from mcp.server import MCPServer
 
     target_vault = vault_dir or DEFAULT_VAULT_DIR
@@ -32,133 +91,24 @@ def create_mcp_server(
     server = MCPServer(
         name=MCP_SERVER_NAME,
         instructions=(
-            "Narzędzia do bezpiecznego zarządzania bazą wiedzy Markdown (Obsidian vault) "
-            "oraz odczytu surowych notatek z folderu inbox. "
+            "Narzędzia do bezpiecznego zarządzania bazą wiedzy Markdown (Obsidian vault), "
+            "konwersji plików z folderu inbox oraz historii Undo/Diff. "
             "Operacje wrażliwe (delete_vault_note) wymagają jawnego potwierdzenia po stronie aplikacji."
         ),
     )
 
-    @server.tool(
-        name="list_vault_notes",
-        description="[read_only] Zwraca listę notatek Markdown dostępnych w bazie wiedzy vault.",
-    )
-    def mcp_list_vault_notes() -> dict[str, Any]:
-        return execute_tool_structured(
-            "list_vault_notes",
-            {},
+    for spec in TOOL_SPECS.values():
+        fn = _make_mcp_tool_fn(
+            spec,
             vault_dir=target_vault,
             inbox_dir=target_inbox,
-        ).model_dump()
-
-    @server.tool(
-        name="read_vault_note",
-        description="[read_only] Odczytuje treść wskazanej notatki Markdown z vault.",
-    )
-    def mcp_read_vault_note(filename: str) -> dict[str, Any]:
-        return execute_tool_structured(
-            "read_vault_note",
-            {"filename": filename},
-            vault_dir=target_vault,
-            inbox_dir=target_inbox,
-        ).model_dump()
-
-    @server.tool(
-        name="search_vault_notes",
-        description="[read_only] Wyszukuje frazę w nazwach i treści notatek vault.",
-    )
-    def mcp_search_vault_notes(query: str) -> dict[str, Any]:
-        return execute_tool_structured(
-            "search_vault_notes",
-            {"query": query},
-            vault_dir=target_vault,
-            inbox_dir=target_inbox,
-        ).model_dump()
-
-    @server.tool(
-        name="create_vault_note",
-        description=(
-            "[reversible_write] Tworzy nową notatkę Markdown. Nie nadpisuje istniejących "
-            "plików (zwraca status already_exists)."
-        ),
-    )
-    def mcp_create_vault_note(filename: str, content: str) -> dict[str, Any]:
-        return execute_tool_structured(
-            "create_vault_note",
-            {"filename": filename, "content": content},
-            vault_dir=target_vault,
-            inbox_dir=target_inbox,
-        ).model_dump()
-
-    @server.tool(
-        name="append_vault_section",
-        description=(
-            "[reversible_write] Dopisuje nową sekcję Markdown do istniejącej notatki "
-            "(zwraca not_found lub already_exists przy duplikacie)."
-        ),
-    )
-    def mcp_append_vault_section(
-        filename: str, heading: str, content: str
-    ) -> dict[str, Any]:
-        return execute_tool_structured(
-            "append_vault_section",
-            {"filename": filename, "heading": heading, "content": content},
-            vault_dir=target_vault,
-            inbox_dir=target_inbox,
-        ).model_dump()
-
-    @server.tool(
-        name="delete_vault_note",
-        description=(
-            "[sensitive] Usuwa notatkę z vault. Zawsze wymaga realnego potwierdzenia "
-            "użytkownika po stronie aplikacji."
-        ),
-    )
-    def mcp_delete_vault_note(filename: str) -> dict[str, Any]:
-        return execute_tool_structured(
-            "delete_vault_note",
-            {"filename": filename},
-            vault_dir=target_vault,
             confirmation_handler=confirmation_handler,
-            inbox_dir=target_inbox,
-        ).model_dump()
-
-    @server.tool(
-        name="create_vault_folder",
-        description=(
-            "[reversible_write] Tworzy nowy folder bazy wiedzy (np. 'Big_Data') w katalogu baz."
-        ),
-    )
-    def mcp_create_vault_folder(folder_path: str) -> dict[str, Any]:
-        return execute_tool_structured(
-            "create_vault_folder",
-            {"folder_path": folder_path},
-            vault_dir=target_vault,
-            inbox_dir=target_inbox,
-        ).model_dump()
-
-    @server.tool(
-        name="list_inbox_notes",
-        description="[read_only] Zwraca listę surowych plików (.md, .markdown, .txt) w folderze inbox.",
-    )
-    def mcp_list_inbox_notes() -> dict[str, Any]:
-        return execute_tool_structured(
-            "list_inbox_notes",
-            {},
-            vault_dir=target_vault,
-            inbox_dir=target_inbox,
-        ).model_dump()
-
-    @server.tool(
-        name="read_inbox_note",
-        description="[read_only] Odczytuje pełną zawartość surowego pliku z folderu inbox.",
-    )
-    def mcp_read_inbox_note(filename: str) -> dict[str, Any]:
-        return execute_tool_structured(
-            "read_inbox_note",
-            {"filename": filename},
-            vault_dir=target_vault,
-            inbox_dir=target_inbox,
-        ).model_dump()
+        )
+        server.add_tool(
+            fn,
+            name=spec.name,
+            description=f"[{spec.category}] {spec.description}",
+        )
 
     return server
 

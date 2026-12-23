@@ -22,6 +22,8 @@ _LIST_INTENT_RE = re.compile(
 class RAGGraphState(TypedDict, total=False):
     question: str
     active_query: str
+    base_filter: str | None
+    tag_filter: str | None
     search_attempts: int
     max_search_attempts: int
     top_k: int
@@ -48,6 +50,8 @@ def _serialize_results(results: list[SearchResult]) -> list[dict[str, Any]]:
             "heading": r.chunk.heading,
             "text": r.chunk.text,
             "score": round(r.score, 4),
+            "dense_score": round(r.dense_score, 4),
+            "bm25_score": round(r.bm25_score, 4),
         }
         for r in results
     ]
@@ -187,7 +191,12 @@ def build_rag_graph(
         attempt = int(state.get("search_attempts", 0)) + 1
         top_k = int(state.get("top_k", 3))
         _emit_phase(f"RAG (próba {attempt}): przeszukiwanie indeksu FastEmbed...")
-        results = index.search(query, top_k=top_k)
+        results = index.search(
+            query,
+            top_k=top_k,
+            base_filter=state.get("base_filter"),
+            tag_filter=state.get("tag_filter"),
+        )
         serialized = _serialize_results(results)
         sources = sorted({item["source"] for item in serialized})
         _emit_paths(set(sources), set())
@@ -493,6 +502,8 @@ def run_rag_workflow(
     max_search_attempts: int = 2,
     top_k: int = 3,
     min_score: float = 0.55,
+    base_filter: str | None = None,
+    tag_filter: str | None = None,
     on_phase_update: Callable[[str], None] | None = None,
     on_active_paths: Callable[[set[str], set[str]], None] | None = None,
     on_step_update: Callable[[str, int], None] | None = None,
@@ -517,6 +528,8 @@ def run_rag_workflow(
         {
             "question": question,
             "active_query": question,
+            "base_filter": base_filter,
+            "tag_filter": tag_filter,
             "search_attempts": 0,
             "max_search_attempts": max_search_attempts,
             "top_k": top_k,

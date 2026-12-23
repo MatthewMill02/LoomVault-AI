@@ -206,8 +206,8 @@ class AddNotesToBaseDialog(QDialog):
             self,
             "Wybierz pliki z urządzenia",
             "",
-            "Obsługiwane pliki (*.txt *.md *.markdown *.docx *.pdf *.png *.jpg *.jpeg *.webp *.bmp);;"
-            "Dokumenty (*.txt *.md *.markdown *.docx *.pdf);;"
+            "Obsługiwane pliki (*.txt *.md *.markdown *.docx *.pdf *.csv *.xlsx *.pptx *.png *.jpg *.jpeg *.webp *.bmp);;"
+            "Dokumenty (*.txt *.md *.markdown *.docx *.pdf *.csv *.xlsx *.pptx);;"
             "Obrazy (*.png *.jpg *.jpeg *.webp *.bmp)",
         )
         existing = {p.resolve() for p in self._external_files}
